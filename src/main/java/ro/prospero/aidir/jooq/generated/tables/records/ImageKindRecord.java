@@ -59,6 +59,6 @@ public class ImageKindRecord extends UpdatableRecordImpl<ImageKindRecord> {
         super(ImageKind.IMAGE_KIND);
 
         setName(name);
-        resetChangedOnNotNull();
+        resetTouchedOnNotNull();
     }
 }

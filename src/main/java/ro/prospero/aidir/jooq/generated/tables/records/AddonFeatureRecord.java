@@ -104,6 +104,6 @@ public class AddonFeatureRecord extends UpdatableRecordImpl<AddonFeatureRecord> 
         setFeatureCode(featureCode);
         setAccountType(accountType);
         setQuantity(quantity);
-        resetChangedOnNotNull();
+        resetTouchedOnNotNull();
     }
 }

@@ -5,6 +5,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import ro.prospero.aidir.data.PublicDealDTO;
+import ro.prospero.aidir.data.PublicDealSlotsDTO;
 import ro.prospero.aidir.service.PublicDealService;
 
 import java.util.List;
@@ -22,5 +23,10 @@ public class DealEndpoint {
     @GetMapping
     public List<PublicDealDTO> listRunning() {
         return publicDealService.listRunning();
+    }
+
+    @GetMapping("slots")
+    public PublicDealSlotsDTO slots() {
+        return publicDealService.slots();
     }
 }

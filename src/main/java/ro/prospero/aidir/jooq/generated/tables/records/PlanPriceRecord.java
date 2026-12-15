@@ -104,6 +104,6 @@ public class PlanPriceRecord extends UpdatableRecordImpl<PlanPriceRecord> {
         setRecurrence(recurrence);
         setAmountCents(amountCents);
         setCurrency(currency);
-        resetChangedOnNotNull();
+        resetTouchedOnNotNull();
     }
 }

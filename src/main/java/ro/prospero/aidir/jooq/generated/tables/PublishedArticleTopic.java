@@ -19,13 +19,15 @@ import org.jooq.QueryPart;
 import org.jooq.Record;
 import org.jooq.SQL;
 import org.jooq.Schema;
-import org.jooq.Select;
 import org.jooq.Stringly;
 import org.jooq.Table;
 import org.jooq.TableField;
+import org.jooq.TableLike;
 import org.jooq.TableOptions;
 import org.jooq.UniqueKey;
 import org.jooq.impl.DSL;
+import org.jooq.impl.Internal;
+import org.jooq.impl.LazySchema;
 import org.jooq.impl.SQLDataType;
 import org.jooq.impl.TableImpl;
 
@@ -73,7 +75,7 @@ public class PublishedArticleTopic extends TableImpl<PublishedArticleTopicRecord
     }
 
     private PublishedArticleTopic(Name alias, Table<PublishedArticleTopicRecord> aliased, Field<?>[] parameters, Condition where) {
-        super(alias, null, aliased, parameters, DSL.comment(""), TableOptions.table(), where);
+        super(alias, aliased == null ? new LazySchema(DSL.name("public"), DSL.comment(""), () -> Public.PUBLIC) : null, aliased, parameters, DSL.comment(""), TableOptions.table(), where);
     }
 
     /**
@@ -128,7 +130,7 @@ public class PublishedArticleTopic extends TableImpl<PublishedArticleTopicRecord
 
         @Override
         public PublishedArticleTopicPath as(Table<?> alias) {
-            return new PublishedArticleTopicPath(alias.getQualifiedName(), this);
+            return new PublishedArticleTopicPath(alias.getUnqualifiedName(), this);
         }
     }
 
@@ -184,7 +186,7 @@ public class PublishedArticleTopic extends TableImpl<PublishedArticleTopicRecord
 
     @Override
     public PublishedArticleTopic as(Table<?> alias) {
-        return new PublishedArticleTopic(alias.getQualifiedName(), this);
+        return new PublishedArticleTopic(alias.getUnqualifiedName(), this);
     }
 
     /**
@@ -216,7 +218,7 @@ public class PublishedArticleTopic extends TableImpl<PublishedArticleTopicRecord
      */
     @Override
     public PublishedArticleTopic where(Condition condition) {
-        return new PublishedArticleTopic(getQualifiedName(), aliased() ? this : null, null, condition);
+        return new PublishedArticleTopic(getQualifiedName(), aliased() ? this : null, null, Internal.condition(this, condition));
     }
 
     /**
@@ -283,7 +285,7 @@ public class PublishedArticleTopic extends TableImpl<PublishedArticleTopicRecord
      * Create an inline derived table from this table
      */
     @Override
-    public PublishedArticleTopic whereExists(Select<?> select) {
+    public PublishedArticleTopic whereExists(TableLike<?> select) {
         return where(DSL.exists(select));
     }
 
@@ -291,7 +293,7 @@ public class PublishedArticleTopic extends TableImpl<PublishedArticleTopicRecord
      * Create an inline derived table from this table
      */
     @Override
-    public PublishedArticleTopic whereNotExists(Select<?> select) {
+    public PublishedArticleTopic whereNotExists(TableLike<?> select) {
         return where(DSL.notExists(select));
     }
 }

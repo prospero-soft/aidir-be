@@ -76,6 +76,6 @@ public class SubmittedArticleTopicRecord extends UpdatableRecordImpl<SubmittedAr
 
         setSubmittedArticleId(submittedArticleId);
         setTopic(topic);
-        resetChangedOnNotNull();
+        resetTouchedOnNotNull();
     }
 }

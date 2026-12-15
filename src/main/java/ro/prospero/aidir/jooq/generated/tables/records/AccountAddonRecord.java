@@ -166,6 +166,6 @@ public class AccountAddonRecord extends UpdatableRecordImpl<AccountAddonRecord> 
         setEndsAt(endsAt);
         setCancelledAt(cancelledAt);
         setSupersededAt(supersededAt);
-        resetChangedOnNotNull();
+        resetTouchedOnNotNull();
     }
 }

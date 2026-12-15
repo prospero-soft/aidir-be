@@ -104,6 +104,6 @@ public class PlanAddonRecord extends UpdatableRecordImpl<PlanAddonRecord> {
         setAddonId(addonId);
         setPriceCents(priceCents);
         setCurrency(currency);
-        resetChangedOnNotNull();
+        resetTouchedOnNotNull();
     }
 }

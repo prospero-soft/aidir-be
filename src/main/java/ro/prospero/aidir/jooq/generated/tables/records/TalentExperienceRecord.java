@@ -179,6 +179,6 @@ public class TalentExperienceRecord extends UpdatableRecordImpl<TalentExperience
         setWorkplace(workplace);
         setPeriod(period);
         setDescription(description);
-        resetChangedOnNotNull();
+        resetTouchedOnNotNull();
     }
 }

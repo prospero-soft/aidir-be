@@ -99,7 +99,7 @@
         <dependency>
             <groupId>org.jooq</groupId>
             <artifactId>jooq</artifactId>
-            <version>3.19.15</version>
+            <version>3.21.10</version>
         </dependency>
 
         <dependency>
@@ -167,7 +167,7 @@
             <plugin>
                 <groupId>org.jooq</groupId>
                 <artifactId>jooq-codegen-maven</artifactId>
-                <version>3.19.15</version>
+                <version>3.21.10</version>
                 <configuration>
                     <jdbc>
                         <driver>org.postgresql.Driver</driver>

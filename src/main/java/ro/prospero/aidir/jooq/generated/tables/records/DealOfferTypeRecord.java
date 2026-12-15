@@ -59,6 +59,6 @@ public class DealOfferTypeRecord extends UpdatableRecordImpl<DealOfferTypeRecord
         super(DealOfferType.DEAL_OFFER_TYPE);
 
         setName(name);
-        resetChangedOnNotNull();
+        resetTouchedOnNotNull();
     }
 }

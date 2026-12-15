@@ -23,14 +23,15 @@ import org.jooq.QueryPart;
 import org.jooq.Record;
 import org.jooq.SQL;
 import org.jooq.Schema;
-import org.jooq.Select;
 import org.jooq.Stringly;
 import org.jooq.Table;
 import org.jooq.TableField;
+import org.jooq.TableLike;
 import org.jooq.TableOptions;
 import org.jooq.UniqueKey;
 import org.jooq.impl.DSL;
 import org.jooq.impl.Internal;
+import org.jooq.impl.LazySchema;
 import org.jooq.impl.SQLDataType;
 import org.jooq.impl.TableImpl;
 
@@ -40,6 +41,7 @@ import ro.prospero.aidir.jooq.generated.Public;
 import ro.prospero.aidir.jooq.generated.tables.Deal.DealPath;
 import ro.prospero.aidir.jooq.generated.tables.DealOfferType.DealOfferTypePath;
 import ro.prospero.aidir.jooq.generated.tables.DealPlacementKind.DealPlacementKindPath;
+import ro.prospero.aidir.jooq.generated.tables.PromoBooking.PromoBookingPath;
 import ro.prospero.aidir.jooq.generated.tables.records.DealPlacementRecord;
 
 
@@ -139,12 +141,17 @@ public class DealPlacement extends TableImpl<DealPlacementRecord> {
      */
     public final TableField<DealPlacementRecord, String> BANNER_BADGE = createField(DSL.name("banner_badge"), SQLDataType.VARCHAR(15), this, "");
 
+    /**
+     * The column <code>public.deal_placement.shares</code>.
+     */
+    public final TableField<DealPlacementRecord, Integer> SHARES = createField(DSL.name("shares"), SQLDataType.INTEGER, this, "");
+
     private DealPlacement(Name alias, Table<DealPlacementRecord> aliased) {
         this(alias, aliased, (Field<?>[]) null, null);
     }
 
     private DealPlacement(Name alias, Table<DealPlacementRecord> aliased, Field<?>[] parameters, Condition where) {
-        super(alias, null, aliased, parameters, DSL.comment(""), TableOptions.table(), where);
+        super(alias, aliased == null ? new LazySchema(DSL.name("public"), DSL.comment(""), () -> Public.PUBLIC) : null, aliased, parameters, DSL.comment(""), TableOptions.table(), where);
     }
 
     /**
@@ -197,7 +204,7 @@ public class DealPlacement extends TableImpl<DealPlacementRecord> {
 
         @Override
         public DealPlacementPath as(Table<?> alias) {
-            return new DealPlacementPath(alias.getQualifiedName(), this);
+            return new DealPlacementPath(alias.getUnqualifiedName(), this);
         }
     }
 
@@ -259,10 +266,24 @@ public class DealPlacement extends TableImpl<DealPlacementRecord> {
         return _dealPlacementKind;
     }
 
+    private transient PromoBookingPath _promoBooking;
+
+    /**
+     * Get the implicit to-many join path to the
+     * <code>public.promo_booking</code> table
+     */
+    public PromoBookingPath promoBooking() {
+        if (_promoBooking == null)
+            _promoBooking = new PromoBookingPath(this, null, Keys.PROMO_BOOKING__PROMO_BOOKING_DEAL_PLACEMENT_FK.getInverseKey());
+
+        return _promoBooking;
+    }
+
     @Override
     public List<Check<DealPlacementRecord>> getChecks() {
         return Arrays.asList(
-            Internal.createCheck(this, DSL.name("deal_placement_discount_percent_check"), "(((discount_percent >= 0) AND (discount_percent <= 100)))", true)
+            Internal.createCheck(this, DSL.name("deal_placement_discount_percent_check"), "(((discount_percent >= 0) AND (discount_percent <= 100)))", true),
+            Internal.createCheck(this, DSL.name("deal_placement_shares_check"), "((shares > 0))", true)
         );
     }
 
@@ -278,7 +299,7 @@ public class DealPlacement extends TableImpl<DealPlacementRecord> {
 
     @Override
     public DealPlacement as(Table<?> alias) {
-        return new DealPlacement(alias.getQualifiedName(), this);
+        return new DealPlacement(alias.getUnqualifiedName(), this);
     }
 
     /**
@@ -310,7 +331,7 @@ public class DealPlacement extends TableImpl<DealPlacementRecord> {
      */
     @Override
     public DealPlacement where(Condition condition) {
-        return new DealPlacement(getQualifiedName(), aliased() ? this : null, null, condition);
+        return new DealPlacement(getQualifiedName(), aliased() ? this : null, null, Internal.condition(this, condition));
     }
 
     /**
@@ -377,7 +398,7 @@ public class DealPlacement extends TableImpl<DealPlacementRecord> {
      * Create an inline derived table from this table
      */
     @Override
-    public DealPlacement whereExists(Select<?> select) {
+    public DealPlacement whereExists(TableLike<?> select) {
         return where(DSL.exists(select));
     }
 
@@ -385,7 +406,7 @@ public class DealPlacement extends TableImpl<DealPlacementRecord> {
      * Create an inline derived table from this table
      */
     @Override
-    public DealPlacement whereNotExists(Select<?> select) {
+    public DealPlacement whereNotExists(TableLike<?> select) {
         return where(DSL.notExists(select));
     }
 }

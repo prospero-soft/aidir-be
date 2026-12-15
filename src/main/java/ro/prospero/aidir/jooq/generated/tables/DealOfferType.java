@@ -17,13 +17,15 @@ import org.jooq.QueryPart;
 import org.jooq.Record;
 import org.jooq.SQL;
 import org.jooq.Schema;
-import org.jooq.Select;
 import org.jooq.Stringly;
 import org.jooq.Table;
 import org.jooq.TableField;
+import org.jooq.TableLike;
 import org.jooq.TableOptions;
 import org.jooq.UniqueKey;
 import org.jooq.impl.DSL;
+import org.jooq.impl.Internal;
+import org.jooq.impl.LazySchema;
 import org.jooq.impl.SQLDataType;
 import org.jooq.impl.TableImpl;
 
@@ -64,7 +66,7 @@ public class DealOfferType extends TableImpl<DealOfferTypeRecord> {
     }
 
     private DealOfferType(Name alias, Table<DealOfferTypeRecord> aliased, Field<?>[] parameters, Condition where) {
-        super(alias, null, aliased, parameters, DSL.comment(""), TableOptions.table(), where);
+        super(alias, aliased == null ? new LazySchema(DSL.name("public"), DSL.comment(""), () -> Public.PUBLIC) : null, aliased, parameters, DSL.comment(""), TableOptions.table(), where);
     }
 
     /**
@@ -117,7 +119,7 @@ public class DealOfferType extends TableImpl<DealOfferTypeRecord> {
 
         @Override
         public DealOfferTypePath as(Table<?> alias) {
-            return new DealOfferTypePath(alias.getQualifiedName(), this);
+            return new DealOfferTypePath(alias.getUnqualifiedName(), this);
         }
     }
 
@@ -156,7 +158,7 @@ public class DealOfferType extends TableImpl<DealOfferTypeRecord> {
 
     @Override
     public DealOfferType as(Table<?> alias) {
-        return new DealOfferType(alias.getQualifiedName(), this);
+        return new DealOfferType(alias.getUnqualifiedName(), this);
     }
 
     /**
@@ -188,7 +190,7 @@ public class DealOfferType extends TableImpl<DealOfferTypeRecord> {
      */
     @Override
     public DealOfferType where(Condition condition) {
-        return new DealOfferType(getQualifiedName(), aliased() ? this : null, null, condition);
+        return new DealOfferType(getQualifiedName(), aliased() ? this : null, null, Internal.condition(this, condition));
     }
 
     /**
@@ -255,7 +257,7 @@ public class DealOfferType extends TableImpl<DealOfferTypeRecord> {
      * Create an inline derived table from this table
      */
     @Override
-    public DealOfferType whereExists(Select<?> select) {
+    public DealOfferType whereExists(TableLike<?> select) {
         return where(DSL.exists(select));
     }
 
@@ -263,7 +265,7 @@ public class DealOfferType extends TableImpl<DealOfferTypeRecord> {
      * Create an inline derived table from this table
      */
     @Override
-    public DealOfferType whereNotExists(Select<?> select) {
+    public DealOfferType whereNotExists(TableLike<?> select) {
         return where(DSL.notExists(select));
     }
 }

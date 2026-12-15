@@ -94,6 +94,6 @@ public class ToolImageMetadataRecord extends TableRecordImpl<ToolImageMetadataRe
         setImagePath(imagePath);
         setKind(kind);
         setDisplayOrder(displayOrder);
-        resetChangedOnNotNull();
+        resetTouchedOnNotNull();
     }
 }

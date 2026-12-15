@@ -59,6 +59,6 @@ public class ArticleWritingTierRecord extends UpdatableRecordImpl<ArticleWriting
         super(ArticleWritingTier.ARTICLE_WRITING_TIER);
 
         setName(name);
-        resetChangedOnNotNull();
+        resetTouchedOnNotNull();
     }
 }

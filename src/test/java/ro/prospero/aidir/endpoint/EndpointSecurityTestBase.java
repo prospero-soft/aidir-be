@@ -32,14 +32,20 @@ import ro.prospero.aidir.service.ArticleBriefTriageService;
 import ro.prospero.aidir.service.ArticleBriefWritingService;
 import ro.prospero.aidir.service.DealReviewService;
 import ro.prospero.aidir.service.DealService;
+import ro.prospero.aidir.service.DealSlotHoldService;
 import ro.prospero.aidir.service.DocumentIndexService;
 import ro.prospero.aidir.service.DocumentSearchService;
 import ro.prospero.aidir.service.PublicDealService;
 import ro.prospero.aidir.service.PublicNewsService;
+import ro.prospero.aidir.service.PublicToolPromotionService;
 import ro.prospero.aidir.service.SubmittedArticleReviewService;
 import ro.prospero.aidir.service.SubmittedArticleService;
 import ro.prospero.aidir.service.TalentProfileEditService;
 import ro.prospero.aidir.service.ToolBrowseService;
+import ro.prospero.aidir.service.PromoCalendarService;
+import ro.prospero.aidir.service.ToolPromotionReviewService;
+import ro.prospero.aidir.service.ToolPromotionService;
+import ro.prospero.aidir.service.ToolSlotHoldService;
 import ro.prospero.aidir.service.ToolSubmissionService;
 import ro.prospero.aidir.service.VendorCompanyService;
 import ro.prospero.aidir.service.VendorNoticeService;
@@ -68,7 +74,10 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
                            CategoryEndpoint.class, TalentProfileEditEndpoint.class, VendorDealEndpoint.class,
                            VendorCompanyEndpoint.class, AdminDealEndpoint.class, DealEndpoint.class,
                            VendorArticleEndpoint.class, VendorBriefEndpoint.class, AdminArticleEndpoint.class,
-                           AdminBriefEndpoint.class, VendorNoticeEndpoint.class, NewsEndpoint.class},
+                           AdminBriefEndpoint.class, VendorNoticeEndpoint.class, NewsEndpoint.class,
+                           VendorDealSlotEndpoint.class, VendorToolPromoSlotEndpoint.class,
+                           VendorToolPromotionEndpoint.class, AdminToolPromotionEndpoint.class,
+                           AdminPromoCalendarEndpoint.class},
             properties = "aidir.uploads.root=target/test-uploads")
 @Import({SecurityConfig.class, StorageConfig.class, AccountUserDetailsService.class, DealRequestReader.class,
          ArticleMultipartReader.class, EndpointSecurityTestBase.InMemorySessions.class})
@@ -113,6 +122,18 @@ abstract class EndpointSecurityTestBase {
     DealReviewService dealReviewService;
     @MockitoBean
     PublicDealService publicDealService;
+    @MockitoBean
+    DealSlotHoldService dealSlotHoldService;
+    @MockitoBean
+    ToolSlotHoldService toolSlotHoldService;
+    @MockitoBean
+    ToolPromotionService toolPromotionService;
+    @MockitoBean
+    ToolPromotionReviewService toolPromotionReviewService;
+    @MockitoBean
+    PublicToolPromotionService publicToolPromotionService;
+    @MockitoBean
+    PromoCalendarService promoCalendarService;
     @MockitoBean
     VendorCompanyService vendorCompanyService;
     @MockitoBean

@@ -59,6 +59,6 @@ public class SubscriptionReasonRecord extends UpdatableRecordImpl<SubscriptionRe
         super(SubscriptionReason.SUBSCRIPTION_REASON);
 
         setName(name);
-        resetChangedOnNotNull();
+        resetTouchedOnNotNull();
     }
 }

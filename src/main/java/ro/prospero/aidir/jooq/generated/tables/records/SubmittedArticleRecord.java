@@ -317,6 +317,6 @@ public class SubmittedArticleRecord extends UpdatableRecordImpl<SubmittedArticle
         setSubmittedAt(submittedAt);
         setReviewedAt(reviewedAt);
         setPaidAt(paidAt);
-        resetChangedOnNotNull();
+        resetTouchedOnNotNull();
     }
 }

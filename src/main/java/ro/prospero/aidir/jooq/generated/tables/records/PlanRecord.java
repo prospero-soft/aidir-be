@@ -134,6 +134,6 @@ public class PlanRecord extends UpdatableRecordImpl<PlanRecord> {
         setTier(tier);
         setAvailable(available);
         setGraceDays(graceDays);
-        resetChangedOnNotNull();
+        resetTouchedOnNotNull();
     }
 }

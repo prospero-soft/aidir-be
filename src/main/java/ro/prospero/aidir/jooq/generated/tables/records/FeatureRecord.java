@@ -134,6 +134,6 @@ public class FeatureRecord extends UpdatableRecordImpl<FeatureRecord> {
         setKind(kind);
         setDisplaySection(displaySection);
         setDisplayOrder(displayOrder);
-        resetChangedOnNotNull();
+        resetTouchedOnNotNull();
     }
 }

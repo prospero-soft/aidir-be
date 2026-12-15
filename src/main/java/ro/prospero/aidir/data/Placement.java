@@ -9,7 +9,7 @@ import java.util.Optional;
  * The {@code deal_placement_kind} vocabulary, with the ids the creation form uses. Every placement carries
  * a schedule and an offer of its own, and lists the deal in the public directory while it runs.
  */
-public enum Placement {
+public enum Placement implements PromoPlacement {
     SIDEBAR("sidebar"),
     STANDARD_LISTING("standard-listing"),
     TOP_CATEGORY("top-category"),
@@ -23,6 +23,7 @@ public enum Placement {
         this.wire = wire;
     }
 
+    @Override
     @JsonValue public String wire() { return wire; }
 
     public static Optional<Placement> find(String v) {

@@ -98,6 +98,6 @@ public class ToolSubmissionImageMetadataRecord extends TableRecordImpl<ToolSubmi
         setImagePath(imagePath);
         setKind(kind);
         setDisplayOrder(displayOrder);
-        resetChangedOnNotNull();
+        resetTouchedOnNotNull();
     }
 }

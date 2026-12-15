@@ -74,6 +74,6 @@ public class CategoryRecord extends UpdatableRecordImpl<CategoryRecord> {
 
         setName(name);
         setDescription(description);
-        resetChangedOnNotNull();
+        resetTouchedOnNotNull();
     }
 }

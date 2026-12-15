@@ -231,6 +231,20 @@ public class DealPlacementRecord extends UpdatableRecordImpl<DealPlacementRecord
         return (String) get(14);
     }
 
+    /**
+     * Setter for <code>public.deal_placement.shares</code>.
+     */
+    public void setShares(Integer value) {
+        set(15, value);
+    }
+
+    /**
+     * Getter for <code>public.deal_placement.shares</code>.
+     */
+    public Integer getShares() {
+        return (Integer) get(15);
+    }
+
     // -------------------------------------------------------------------------
     // Primary key information
     // -------------------------------------------------------------------------
@@ -254,7 +268,7 @@ public class DealPlacementRecord extends UpdatableRecordImpl<DealPlacementRecord
     /**
      * Create a detached, initialised DealPlacementRecord
      */
-    public DealPlacementRecord(Long dealId, String placement, LocalDate startDate, Integer durationDays, LocalDate endDate, String line1, String line2, String offerType, JSONB offerTerms, Short discountPercent, String dealLabel, String buttonText, String destinationUrl, String spotlightText, String bannerBadge) {
+    public DealPlacementRecord(Long dealId, String placement, LocalDate startDate, Integer durationDays, LocalDate endDate, String line1, String line2, String offerType, JSONB offerTerms, Short discountPercent, String dealLabel, String buttonText, String destinationUrl, String spotlightText, String bannerBadge, Integer shares) {
         super(DealPlacement.DEAL_PLACEMENT);
 
         setDealId(dealId);
@@ -272,6 +286,7 @@ public class DealPlacementRecord extends UpdatableRecordImpl<DealPlacementRecord
         setDestinationUrl(destinationUrl);
         setSpotlightText(spotlightText);
         setBannerBadge(bannerBadge);
-        resetChangedOnNotNull();
+        setShares(shares);
+        resetTouchedOnNotNull();
     }
 }

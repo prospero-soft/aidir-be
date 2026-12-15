@@ -17,13 +17,15 @@ import org.jooq.QueryPart;
 import org.jooq.Record;
 import org.jooq.SQL;
 import org.jooq.Schema;
-import org.jooq.Select;
 import org.jooq.Stringly;
 import org.jooq.Table;
 import org.jooq.TableField;
+import org.jooq.TableLike;
 import org.jooq.TableOptions;
 import org.jooq.UniqueKey;
 import org.jooq.impl.DSL;
+import org.jooq.impl.Internal;
+import org.jooq.impl.LazySchema;
 import org.jooq.impl.SQLDataType;
 import org.jooq.impl.TableImpl;
 
@@ -31,6 +33,7 @@ import ro.prospero.aidir.jooq.generated.Keys;
 import ro.prospero.aidir.jooq.generated.Public;
 import ro.prospero.aidir.jooq.generated.tables.Deal.DealPath;
 import ro.prospero.aidir.jooq.generated.tables.DealPlacement.DealPlacementPath;
+import ro.prospero.aidir.jooq.generated.tables.PromoBooking.PromoBookingPath;
 import ro.prospero.aidir.jooq.generated.tables.records.DealPlacementKindRecord;
 
 
@@ -65,7 +68,7 @@ public class DealPlacementKind extends TableImpl<DealPlacementKindRecord> {
     }
 
     private DealPlacementKind(Name alias, Table<DealPlacementKindRecord> aliased, Field<?>[] parameters, Condition where) {
-        super(alias, null, aliased, parameters, DSL.comment(""), TableOptions.table(), where);
+        super(alias, aliased == null ? new LazySchema(DSL.name("public"), DSL.comment(""), () -> Public.PUBLIC) : null, aliased, parameters, DSL.comment(""), TableOptions.table(), where);
     }
 
     /**
@@ -118,7 +121,7 @@ public class DealPlacementKind extends TableImpl<DealPlacementKindRecord> {
 
         @Override
         public DealPlacementKindPath as(Table<?> alias) {
-            return new DealPlacementKindPath(alias.getQualifiedName(), this);
+            return new DealPlacementKindPath(alias.getUnqualifiedName(), this);
         }
     }
 
@@ -145,6 +148,19 @@ public class DealPlacementKind extends TableImpl<DealPlacementKindRecord> {
         return _dealPlacement;
     }
 
+    private transient PromoBookingPath _promoBooking;
+
+    /**
+     * Get the implicit to-many join path to the
+     * <code>public.promo_booking</code> table
+     */
+    public PromoBookingPath promoBooking() {
+        if (_promoBooking == null)
+            _promoBooking = new PromoBookingPath(this, null, Keys.PROMO_BOOKING__PROMO_BOOKING_PLACEMENT_FKEY.getInverseKey());
+
+        return _promoBooking;
+    }
+
     /**
      * Get the implicit many-to-many join path to the <code>public.deal</code>
      * table
@@ -165,7 +181,7 @@ public class DealPlacementKind extends TableImpl<DealPlacementKindRecord> {
 
     @Override
     public DealPlacementKind as(Table<?> alias) {
-        return new DealPlacementKind(alias.getQualifiedName(), this);
+        return new DealPlacementKind(alias.getUnqualifiedName(), this);
     }
 
     /**
@@ -197,7 +213,7 @@ public class DealPlacementKind extends TableImpl<DealPlacementKindRecord> {
      */
     @Override
     public DealPlacementKind where(Condition condition) {
-        return new DealPlacementKind(getQualifiedName(), aliased() ? this : null, null, condition);
+        return new DealPlacementKind(getQualifiedName(), aliased() ? this : null, null, Internal.condition(this, condition));
     }
 
     /**
@@ -264,7 +280,7 @@ public class DealPlacementKind extends TableImpl<DealPlacementKindRecord> {
      * Create an inline derived table from this table
      */
     @Override
-    public DealPlacementKind whereExists(Select<?> select) {
+    public DealPlacementKind whereExists(TableLike<?> select) {
         return where(DSL.exists(select));
     }
 
@@ -272,7 +288,7 @@ public class DealPlacementKind extends TableImpl<DealPlacementKindRecord> {
      * Create an inline derived table from this table
      */
     @Override
-    public DealPlacementKind whereNotExists(Select<?> select) {
+    public DealPlacementKind whereNotExists(TableLike<?> select) {
         return where(DSL.notExists(select));
     }
 }

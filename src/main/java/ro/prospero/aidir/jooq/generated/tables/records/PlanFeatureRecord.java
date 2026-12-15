@@ -104,6 +104,6 @@ public class PlanFeatureRecord extends UpdatableRecordImpl<PlanFeatureRecord> {
         setFeatureCode(featureCode);
         setAccountType(accountType);
         setQuota(quota);
-        resetChangedOnNotNull();
+        resetTouchedOnNotNull();
     }
 }

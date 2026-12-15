@@ -19,13 +19,15 @@ import org.jooq.QueryPart;
 import org.jooq.Record;
 import org.jooq.SQL;
 import org.jooq.Schema;
-import org.jooq.Select;
 import org.jooq.Stringly;
 import org.jooq.Table;
 import org.jooq.TableField;
+import org.jooq.TableLike;
 import org.jooq.TableOptions;
 import org.jooq.UniqueKey;
 import org.jooq.impl.DSL;
+import org.jooq.impl.Internal;
+import org.jooq.impl.LazySchema;
 import org.jooq.impl.SQLDataType;
 import org.jooq.impl.TableImpl;
 
@@ -82,7 +84,7 @@ public class ToolImageMetadata extends TableImpl<ToolImageMetadataRecord> {
     }
 
     private ToolImageMetadata(Name alias, Table<ToolImageMetadataRecord> aliased, Field<?>[] parameters, Condition where) {
-        super(alias, null, aliased, parameters, DSL.comment(""), TableOptions.table(), where);
+        super(alias, aliased == null ? new LazySchema(DSL.name("public"), DSL.comment(""), () -> Public.PUBLIC) : null, aliased, parameters, DSL.comment(""), TableOptions.table(), where);
     }
 
     /**
@@ -135,7 +137,7 @@ public class ToolImageMetadata extends TableImpl<ToolImageMetadataRecord> {
 
         @Override
         public ToolImageMetadataPath as(Table<?> alias) {
-            return new ToolImageMetadataPath(alias.getQualifiedName(), this);
+            return new ToolImageMetadataPath(alias.getUnqualifiedName(), this);
         }
     }
 
@@ -190,7 +192,7 @@ public class ToolImageMetadata extends TableImpl<ToolImageMetadataRecord> {
 
     @Override
     public ToolImageMetadata as(Table<?> alias) {
-        return new ToolImageMetadata(alias.getQualifiedName(), this);
+        return new ToolImageMetadata(alias.getUnqualifiedName(), this);
     }
 
     /**
@@ -222,7 +224,7 @@ public class ToolImageMetadata extends TableImpl<ToolImageMetadataRecord> {
      */
     @Override
     public ToolImageMetadata where(Condition condition) {
-        return new ToolImageMetadata(getQualifiedName(), aliased() ? this : null, null, condition);
+        return new ToolImageMetadata(getQualifiedName(), aliased() ? this : null, null, Internal.condition(this, condition));
     }
 
     /**
@@ -289,7 +291,7 @@ public class ToolImageMetadata extends TableImpl<ToolImageMetadataRecord> {
      * Create an inline derived table from this table
      */
     @Override
-    public ToolImageMetadata whereExists(Select<?> select) {
+    public ToolImageMetadata whereExists(TableLike<?> select) {
         return where(DSL.exists(select));
     }
 
@@ -297,7 +299,7 @@ public class ToolImageMetadata extends TableImpl<ToolImageMetadataRecord> {
      * Create an inline derived table from this table
      */
     @Override
-    public ToolImageMetadata whereNotExists(Select<?> select) {
+    public ToolImageMetadata whereNotExists(TableLike<?> select) {
         return where(DSL.notExists(select));
     }
 }

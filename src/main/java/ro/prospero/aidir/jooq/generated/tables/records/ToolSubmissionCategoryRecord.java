@@ -66,6 +66,6 @@ public class ToolSubmissionCategoryRecord extends TableRecordImpl<ToolSubmission
 
         setToolSubmissionId(toolSubmissionId);
         setCategory(category);
-        resetChangedOnNotNull();
+        resetTouchedOnNotNull();
     }
 }

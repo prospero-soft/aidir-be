@@ -151,6 +151,6 @@ public class AccountRecord extends UpdatableRecordImpl<AccountRecord> {
         setDisplayName(displayName);
         setRole(role);
         setTermsAcceptedAt(termsAcceptedAt);
-        resetChangedOnNotNull();
+        resetTouchedOnNotNull();
     }
 }

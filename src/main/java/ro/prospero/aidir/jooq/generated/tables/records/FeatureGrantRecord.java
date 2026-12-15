@@ -181,6 +181,6 @@ public class FeatureGrantRecord extends UpdatableRecordImpl<FeatureGrantRecord> 
         setGrantedAt(grantedAt);
         setSubscriptionId(subscriptionId);
         setAccountAddonId(accountAddonId);
-        resetChangedOnNotNull();
+        resetTouchedOnNotNull();
     }
 }

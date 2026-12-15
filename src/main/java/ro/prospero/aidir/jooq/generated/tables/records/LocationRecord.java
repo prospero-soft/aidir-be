@@ -59,6 +59,6 @@ public class LocationRecord extends UpdatableRecordImpl<LocationRecord> {
         super(Location.LOCATION);
 
         setName(name);
-        resetChangedOnNotNull();
+        resetTouchedOnNotNull();
     }
 }

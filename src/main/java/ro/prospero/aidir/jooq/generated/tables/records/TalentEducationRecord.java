@@ -164,6 +164,6 @@ public class TalentEducationRecord extends UpdatableRecordImpl<TalentEducationRe
         setField(field);
         setGraduationYear(graduationYear);
         setLocation(location);
-        resetChangedOnNotNull();
+        resetTouchedOnNotNull();
     }
 }

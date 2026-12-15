@@ -91,6 +91,6 @@ public class SubmittedArticleImageRecord extends UpdatableRecordImpl<SubmittedAr
         setSubmittedArticleId(submittedArticleId);
         setPosition(position);
         setPath(path);
-        resetChangedOnNotNull();
+        resetTouchedOnNotNull();
     }
 }

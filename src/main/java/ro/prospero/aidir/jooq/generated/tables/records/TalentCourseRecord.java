@@ -149,6 +149,6 @@ public class TalentCourseRecord extends UpdatableRecordImpl<TalentCourseRecord> 
         setProvider(provider);
         setFocus(focus);
         setCompletionYear(completionYear);
-        resetChangedOnNotNull();
+        resetTouchedOnNotNull();
     }
 }

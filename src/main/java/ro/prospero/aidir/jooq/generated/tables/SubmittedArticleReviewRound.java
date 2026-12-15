@@ -22,13 +22,15 @@ import org.jooq.QueryPart;
 import org.jooq.Record;
 import org.jooq.SQL;
 import org.jooq.Schema;
-import org.jooq.Select;
 import org.jooq.Stringly;
 import org.jooq.Table;
 import org.jooq.TableField;
+import org.jooq.TableLike;
 import org.jooq.TableOptions;
 import org.jooq.UniqueKey;
 import org.jooq.impl.DSL;
+import org.jooq.impl.Internal;
+import org.jooq.impl.LazySchema;
 import org.jooq.impl.SQLDataType;
 import org.jooq.impl.TableImpl;
 
@@ -64,7 +66,7 @@ public class SubmittedArticleReviewRound extends TableImpl<SubmittedArticleRevie
     /**
      * The column <code>public.submitted_article_review_round.id</code>.
      */
-    public final TableField<SubmittedArticleReviewRoundRecord, Long> ID = createField(DSL.name("id"), SQLDataType.BIGINT.nullable(false).identity(true), this, "");
+    public final TableField<SubmittedArticleReviewRoundRecord, Long> ID = createField(DSL.name("id"), SQLDataType.BIGINT.nullable(false).generatedByDefaultAsIdentity(), this, "");
 
     /**
      * The column
@@ -94,7 +96,7 @@ public class SubmittedArticleReviewRound extends TableImpl<SubmittedArticleRevie
     }
 
     private SubmittedArticleReviewRound(Name alias, Table<SubmittedArticleReviewRoundRecord> aliased, Field<?>[] parameters, Condition where) {
-        super(alias, null, aliased, parameters, DSL.comment(""), TableOptions.table(), where);
+        super(alias, aliased == null ? new LazySchema(DSL.name("public"), DSL.comment(""), () -> Public.PUBLIC) : null, aliased, parameters, DSL.comment(""), TableOptions.table(), where);
     }
 
     /**
@@ -150,7 +152,7 @@ public class SubmittedArticleReviewRound extends TableImpl<SubmittedArticleRevie
 
         @Override
         public SubmittedArticleReviewRoundPath as(Table<?> alias) {
-            return new SubmittedArticleReviewRoundPath(alias.getQualifiedName(), this);
+            return new SubmittedArticleReviewRoundPath(alias.getUnqualifiedName(), this);
         }
     }
 
@@ -204,7 +206,7 @@ public class SubmittedArticleReviewRound extends TableImpl<SubmittedArticleRevie
 
     @Override
     public SubmittedArticleReviewRound as(Table<?> alias) {
-        return new SubmittedArticleReviewRound(alias.getQualifiedName(), this);
+        return new SubmittedArticleReviewRound(alias.getUnqualifiedName(), this);
     }
 
     /**
@@ -236,7 +238,7 @@ public class SubmittedArticleReviewRound extends TableImpl<SubmittedArticleRevie
      */
     @Override
     public SubmittedArticleReviewRound where(Condition condition) {
-        return new SubmittedArticleReviewRound(getQualifiedName(), aliased() ? this : null, null, condition);
+        return new SubmittedArticleReviewRound(getQualifiedName(), aliased() ? this : null, null, Internal.condition(this, condition));
     }
 
     /**
@@ -303,7 +305,7 @@ public class SubmittedArticleReviewRound extends TableImpl<SubmittedArticleRevie
      * Create an inline derived table from this table
      */
     @Override
-    public SubmittedArticleReviewRound whereExists(Select<?> select) {
+    public SubmittedArticleReviewRound whereExists(TableLike<?> select) {
         return where(DSL.exists(select));
     }
 
@@ -311,7 +313,7 @@ public class SubmittedArticleReviewRound extends TableImpl<SubmittedArticleRevie
      * Create an inline derived table from this table
      */
     @Override
-    public SubmittedArticleReviewRound whereNotExists(Select<?> select) {
+    public SubmittedArticleReviewRound whereNotExists(TableLike<?> select) {
         return where(DSL.notExists(select));
     }
 }

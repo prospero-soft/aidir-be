@@ -59,6 +59,6 @@ public class SubscriptionEndRecord extends UpdatableRecordImpl<SubscriptionEndRe
         super(SubscriptionEnd.SUBSCRIPTION_END);
 
         setName(name);
-        resetChangedOnNotNull();
+        resetTouchedOnNotNull();
     }
 }

@@ -89,6 +89,6 @@ public class PermissionRecord extends UpdatableRecordImpl<PermissionRecord> {
         setId(id);
         setName(name);
         setDescription(description);
-        resetChangedOnNotNull();
+        resetTouchedOnNotNull();
     }
 }

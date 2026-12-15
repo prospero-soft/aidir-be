@@ -108,6 +108,7 @@ public class DealRows {
             Schedule schedule = content.schedule();
             row.setStartDate(schedule.startDate());
             row.setDurationDays(schedule.durationDays());
+            row.setShares(schedule.shares());
 
             Info info = content.info();
             row.setLine1(info.line1());
@@ -168,7 +169,7 @@ public class DealRows {
         OfferTerms terms = readTerms(row.getOfferTerms());
         Short discountPercent = row.getDiscountPercent();
         return new PlacementContent(
-                new Schedule(row.getDurationDays(), row.getStartDate()),
+                new Schedule(row.getDurationDays(), row.getStartDate(), row.getShares()),
                 new Info(row.getLine1(), row.getLine2()),
                 new Offer(row.getOfferType() == null ? null : OfferType.fromWire(row.getOfferType()),
                           terms.currency(), terms.originalPrice(), terms.dealPrice(),

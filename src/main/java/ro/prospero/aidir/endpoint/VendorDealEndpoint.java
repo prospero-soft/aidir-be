@@ -10,6 +10,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RequestPart;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
@@ -20,6 +21,7 @@ import ro.prospero.aidir.security.AccountPrincipal;
 import ro.prospero.aidir.service.DealService;
 
 import java.util.List;
+import java.util.UUID;
 
 import static ro.prospero.aidir.endpoint.VendorPrincipals.vendorId;
 
@@ -69,9 +71,12 @@ public class VendorDealEndpoint {
         return dealService.update(accountId, id, requestReader.payload(payloadJson), requestReader.logo(request));
     }
 
+    /** {@code holdId} is the submitting form's hold on promo slots, for what it held to be let go. */
     @PostMapping("{id}/submit")
-    public DealDTO submit(@AuthenticationPrincipal AccountPrincipal principal, @PathVariable long id) {
-        return dealService.submit(vendorId(principal), id);
+    public DealDTO submit(@AuthenticationPrincipal AccountPrincipal principal,
+                          @PathVariable long id,
+                          @RequestParam(required = false) UUID holdId) {
+        return dealService.submit(vendorId(principal), id, holdId);
     }
 
     @DeleteMapping("{id}")

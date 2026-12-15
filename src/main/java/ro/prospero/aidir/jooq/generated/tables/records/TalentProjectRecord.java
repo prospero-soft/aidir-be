@@ -149,6 +149,6 @@ public class TalentProjectRecord extends UpdatableRecordImpl<TalentProjectRecord
         setCategory(category);
         setYear(year);
         setDescription(description);
-        resetChangedOnNotNull();
+        resetTouchedOnNotNull();
     }
 }

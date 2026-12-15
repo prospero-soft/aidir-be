@@ -59,6 +59,6 @@ public class DealPlacementKindRecord extends UpdatableRecordImpl<DealPlacementKi
         super(DealPlacementKind.DEAL_PLACEMENT_KIND);
 
         setName(name);
-        resetChangedOnNotNull();
+        resetTouchedOnNotNull();
     }
 }

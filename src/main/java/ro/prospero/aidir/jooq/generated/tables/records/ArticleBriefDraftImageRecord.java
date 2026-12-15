@@ -91,6 +91,6 @@ public class ArticleBriefDraftImageRecord extends UpdatableRecordImpl<ArticleBri
         setArticleBriefDraftId(articleBriefDraftId);
         setPosition(position);
         setPath(path);
-        resetChangedOnNotNull();
+        resetTouchedOnNotNull();
     }
 }

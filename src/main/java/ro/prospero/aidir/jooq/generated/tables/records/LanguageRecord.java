@@ -59,6 +59,6 @@ public class LanguageRecord extends UpdatableRecordImpl<LanguageRecord> {
         super(Language.LANGUAGE);
 
         setName(name);
-        resetChangedOnNotNull();
+        resetTouchedOnNotNull();
     }
 }

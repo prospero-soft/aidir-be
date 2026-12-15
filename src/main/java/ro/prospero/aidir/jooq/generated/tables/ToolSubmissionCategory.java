@@ -19,13 +19,15 @@ import org.jooq.QueryPart;
 import org.jooq.Record;
 import org.jooq.SQL;
 import org.jooq.Schema;
-import org.jooq.Select;
 import org.jooq.Stringly;
 import org.jooq.Table;
 import org.jooq.TableField;
+import org.jooq.TableLike;
 import org.jooq.TableOptions;
 import org.jooq.UniqueKey;
 import org.jooq.impl.DSL;
+import org.jooq.impl.Internal;
+import org.jooq.impl.LazySchema;
 import org.jooq.impl.SQLDataType;
 import org.jooq.impl.TableImpl;
 
@@ -73,7 +75,7 @@ public class ToolSubmissionCategory extends TableImpl<ToolSubmissionCategoryReco
     }
 
     private ToolSubmissionCategory(Name alias, Table<ToolSubmissionCategoryRecord> aliased, Field<?>[] parameters, Condition where) {
-        super(alias, null, aliased, parameters, DSL.comment(""), TableOptions.table(), where);
+        super(alias, aliased == null ? new LazySchema(DSL.name("public"), DSL.comment(""), () -> Public.PUBLIC) : null, aliased, parameters, DSL.comment(""), TableOptions.table(), where);
     }
 
     /**
@@ -128,7 +130,7 @@ public class ToolSubmissionCategory extends TableImpl<ToolSubmissionCategoryReco
 
         @Override
         public ToolSubmissionCategoryPath as(Table<?> alias) {
-            return new ToolSubmissionCategoryPath(alias.getQualifiedName(), this);
+            return new ToolSubmissionCategoryPath(alias.getUnqualifiedName(), this);
         }
     }
 
@@ -184,7 +186,7 @@ public class ToolSubmissionCategory extends TableImpl<ToolSubmissionCategoryReco
 
     @Override
     public ToolSubmissionCategory as(Table<?> alias) {
-        return new ToolSubmissionCategory(alias.getQualifiedName(), this);
+        return new ToolSubmissionCategory(alias.getUnqualifiedName(), this);
     }
 
     /**
@@ -216,7 +218,7 @@ public class ToolSubmissionCategory extends TableImpl<ToolSubmissionCategoryReco
      */
     @Override
     public ToolSubmissionCategory where(Condition condition) {
-        return new ToolSubmissionCategory(getQualifiedName(), aliased() ? this : null, null, condition);
+        return new ToolSubmissionCategory(getQualifiedName(), aliased() ? this : null, null, Internal.condition(this, condition));
     }
 
     /**
@@ -283,7 +285,7 @@ public class ToolSubmissionCategory extends TableImpl<ToolSubmissionCategoryReco
      * Create an inline derived table from this table
      */
     @Override
-    public ToolSubmissionCategory whereExists(Select<?> select) {
+    public ToolSubmissionCategory whereExists(TableLike<?> select) {
         return where(DSL.exists(select));
     }
 
@@ -291,7 +293,7 @@ public class ToolSubmissionCategory extends TableImpl<ToolSubmissionCategoryReco
      * Create an inline derived table from this table
      */
     @Override
-    public ToolSubmissionCategory whereNotExists(Select<?> select) {
+    public ToolSubmissionCategory whereNotExists(TableLike<?> select) {
         return where(DSL.notExists(select));
     }
 }

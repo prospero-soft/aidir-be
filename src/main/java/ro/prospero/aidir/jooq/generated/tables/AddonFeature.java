@@ -19,13 +19,15 @@ import org.jooq.QueryPart;
 import org.jooq.Record;
 import org.jooq.SQL;
 import org.jooq.Schema;
-import org.jooq.Select;
 import org.jooq.Stringly;
 import org.jooq.Table;
 import org.jooq.TableField;
+import org.jooq.TableLike;
 import org.jooq.TableOptions;
 import org.jooq.UniqueKey;
 import org.jooq.impl.DSL;
+import org.jooq.impl.Internal;
+import org.jooq.impl.LazySchema;
 import org.jooq.impl.SQLDataType;
 import org.jooq.impl.TableImpl;
 
@@ -83,7 +85,7 @@ public class AddonFeature extends TableImpl<AddonFeatureRecord> {
     }
 
     private AddonFeature(Name alias, Table<AddonFeatureRecord> aliased, Field<?>[] parameters, Condition where) {
-        super(alias, null, aliased, parameters, DSL.comment(""), TableOptions.table(), where);
+        super(alias, aliased == null ? new LazySchema(DSL.name("public"), DSL.comment(""), () -> Public.PUBLIC) : null, aliased, parameters, DSL.comment(""), TableOptions.table(), where);
     }
 
     /**
@@ -136,7 +138,7 @@ public class AddonFeature extends TableImpl<AddonFeatureRecord> {
 
         @Override
         public AddonFeaturePath as(Table<?> alias) {
-            return new AddonFeaturePath(alias.getQualifiedName(), this);
+            return new AddonFeaturePath(alias.getUnqualifiedName(), this);
         }
     }
 
@@ -204,7 +206,7 @@ public class AddonFeature extends TableImpl<AddonFeatureRecord> {
 
     @Override
     public AddonFeature as(Table<?> alias) {
-        return new AddonFeature(alias.getQualifiedName(), this);
+        return new AddonFeature(alias.getUnqualifiedName(), this);
     }
 
     /**
@@ -236,7 +238,7 @@ public class AddonFeature extends TableImpl<AddonFeatureRecord> {
      */
     @Override
     public AddonFeature where(Condition condition) {
-        return new AddonFeature(getQualifiedName(), aliased() ? this : null, null, condition);
+        return new AddonFeature(getQualifiedName(), aliased() ? this : null, null, Internal.condition(this, condition));
     }
 
     /**
@@ -303,7 +305,7 @@ public class AddonFeature extends TableImpl<AddonFeatureRecord> {
      * Create an inline derived table from this table
      */
     @Override
-    public AddonFeature whereExists(Select<?> select) {
+    public AddonFeature whereExists(TableLike<?> select) {
         return where(DSL.exists(select));
     }
 
@@ -311,7 +313,7 @@ public class AddonFeature extends TableImpl<AddonFeatureRecord> {
      * Create an inline derived table from this table
      */
     @Override
-    public AddonFeature whereNotExists(Select<?> select) {
+    public AddonFeature whereNotExists(TableLike<?> select) {
         return where(DSL.notExists(select));
     }
 }

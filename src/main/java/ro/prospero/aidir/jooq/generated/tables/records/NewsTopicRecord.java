@@ -59,6 +59,6 @@ public class NewsTopicRecord extends UpdatableRecordImpl<NewsTopicRecord> {
         super(NewsTopic.NEWS_TOPIC);
 
         setName(name);
-        resetChangedOnNotNull();
+        resetTouchedOnNotNull();
     }
 }

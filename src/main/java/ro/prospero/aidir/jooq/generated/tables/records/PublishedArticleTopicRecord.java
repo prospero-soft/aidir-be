@@ -76,6 +76,6 @@ public class PublishedArticleTopicRecord extends UpdatableRecordImpl<PublishedAr
 
         setPublishedArticleId(publishedArticleId);
         setTopic(topic);
-        resetChangedOnNotNull();
+        resetTouchedOnNotNull();
     }
 }

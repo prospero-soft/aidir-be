@@ -227,6 +227,6 @@ public class ArticleBriefDraftRecord extends UpdatableRecordImpl<ArticleBriefDra
         setSentAt(sentAt);
         setFeedback(feedback);
         setFeedbackAt(feedbackAt);
-        resetChangedOnNotNull();
+        resetTouchedOnNotNull();
     }
 }

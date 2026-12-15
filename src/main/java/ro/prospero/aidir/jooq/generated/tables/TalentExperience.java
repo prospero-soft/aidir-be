@@ -20,13 +20,15 @@ import org.jooq.QueryPart;
 import org.jooq.Record;
 import org.jooq.SQL;
 import org.jooq.Schema;
-import org.jooq.Select;
 import org.jooq.Stringly;
 import org.jooq.Table;
 import org.jooq.TableField;
+import org.jooq.TableLike;
 import org.jooq.TableOptions;
 import org.jooq.UniqueKey;
 import org.jooq.impl.DSL;
+import org.jooq.impl.Internal;
+import org.jooq.impl.LazySchema;
 import org.jooq.impl.SQLDataType;
 import org.jooq.impl.TableImpl;
 
@@ -61,7 +63,7 @@ public class TalentExperience extends TableImpl<TalentExperienceRecord> {
     /**
      * The column <code>public.talent_experience.id</code>.
      */
-    public final TableField<TalentExperienceRecord, Long> ID = createField(DSL.name("id"), SQLDataType.BIGINT.nullable(false).identity(true), this, "");
+    public final TableField<TalentExperienceRecord, Long> ID = createField(DSL.name("id"), SQLDataType.BIGINT.nullable(false).generatedByDefaultAsIdentity(), this, "");
 
     /**
      * The column <code>public.talent_experience.account_id</code>.
@@ -108,7 +110,7 @@ public class TalentExperience extends TableImpl<TalentExperienceRecord> {
     }
 
     private TalentExperience(Name alias, Table<TalentExperienceRecord> aliased, Field<?>[] parameters, Condition where) {
-        super(alias, null, aliased, parameters, DSL.comment(""), TableOptions.table(), where);
+        super(alias, aliased == null ? new LazySchema(DSL.name("public"), DSL.comment(""), () -> Public.PUBLIC) : null, aliased, parameters, DSL.comment(""), TableOptions.table(), where);
     }
 
     /**
@@ -161,7 +163,7 @@ public class TalentExperience extends TableImpl<TalentExperienceRecord> {
 
         @Override
         public TalentExperiencePath as(Table<?> alias) {
-            return new TalentExperiencePath(alias.getQualifiedName(), this);
+            return new TalentExperiencePath(alias.getUnqualifiedName(), this);
         }
     }
 
@@ -222,7 +224,7 @@ public class TalentExperience extends TableImpl<TalentExperienceRecord> {
 
     @Override
     public TalentExperience as(Table<?> alias) {
-        return new TalentExperience(alias.getQualifiedName(), this);
+        return new TalentExperience(alias.getUnqualifiedName(), this);
     }
 
     /**
@@ -254,7 +256,7 @@ public class TalentExperience extends TableImpl<TalentExperienceRecord> {
      */
     @Override
     public TalentExperience where(Condition condition) {
-        return new TalentExperience(getQualifiedName(), aliased() ? this : null, null, condition);
+        return new TalentExperience(getQualifiedName(), aliased() ? this : null, null, Internal.condition(this, condition));
     }
 
     /**
@@ -321,7 +323,7 @@ public class TalentExperience extends TableImpl<TalentExperienceRecord> {
      * Create an inline derived table from this table
      */
     @Override
-    public TalentExperience whereExists(Select<?> select) {
+    public TalentExperience whereExists(TableLike<?> select) {
         return where(DSL.exists(select));
     }
 
@@ -329,7 +331,7 @@ public class TalentExperience extends TableImpl<TalentExperienceRecord> {
      * Create an inline derived table from this table
      */
     @Override
-    public TalentExperience whereNotExists(Select<?> select) {
+    public TalentExperience whereNotExists(TableLike<?> select) {
         return where(DSL.notExists(select));
     }
 }

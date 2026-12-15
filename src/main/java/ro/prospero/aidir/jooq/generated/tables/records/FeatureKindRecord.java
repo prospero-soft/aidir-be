@@ -59,6 +59,6 @@ public class FeatureKindRecord extends UpdatableRecordImpl<FeatureKindRecord> {
         super(FeatureKind.FEATURE_KIND);
 
         setName(name);
-        resetChangedOnNotNull();
+        resetTouchedOnNotNull();
     }
 }

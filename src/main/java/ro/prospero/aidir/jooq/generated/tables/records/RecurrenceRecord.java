@@ -59,6 +59,6 @@ public class RecurrenceRecord extends UpdatableRecordImpl<RecurrenceRecord> {
         super(Recurrence.RECURRENCE);
 
         setName(name);
-        resetChangedOnNotNull();
+        resetTouchedOnNotNull();
     }
 }

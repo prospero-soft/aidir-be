@@ -64,6 +64,6 @@ public class RolePermissionRecord extends TableRecordImpl<RolePermissionRecord> 
 
         setRole(role);
         setPermission(permission);
-        resetChangedOnNotNull();
+        resetTouchedOnNotNull();
     }
 }

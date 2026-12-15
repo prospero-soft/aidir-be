@@ -7,6 +7,7 @@ import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import ro.prospero.aidir.data.ToolBrowseQuery;
 import ro.prospero.aidir.data.ToolFilter;
 import ro.prospero.aidir.data.ToolPage;
+import ro.prospero.aidir.service.PublicToolPromotionService;
 import ro.prospero.aidir.service.ToolBrowseService;
 import ro.prospero.aidir.service.ToolDetailsService;
 
@@ -25,7 +26,8 @@ class ToolBrowseParamsTest {
 
     private final ToolBrowseService browseService = mock(ToolBrowseService.class);
     private final MockMvc mvc = MockMvcBuilders
-            .standaloneSetup(new ToolEndpoint(mock(ToolDetailsService.class), browseService))
+            .standaloneSetup(new ToolEndpoint(mock(ToolDetailsService.class), browseService,
+                                             mock(PublicToolPromotionService.class)))
             .build();
 
     private ToolBrowseQuery browse(org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder request)

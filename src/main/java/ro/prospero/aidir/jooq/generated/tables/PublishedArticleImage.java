@@ -19,13 +19,15 @@ import org.jooq.QueryPart;
 import org.jooq.Record;
 import org.jooq.SQL;
 import org.jooq.Schema;
-import org.jooq.Select;
 import org.jooq.Stringly;
 import org.jooq.Table;
 import org.jooq.TableField;
+import org.jooq.TableLike;
 import org.jooq.TableOptions;
 import org.jooq.UniqueKey;
 import org.jooq.impl.DSL;
+import org.jooq.impl.Internal;
+import org.jooq.impl.LazySchema;
 import org.jooq.impl.SQLDataType;
 import org.jooq.impl.TableImpl;
 
@@ -77,7 +79,7 @@ public class PublishedArticleImage extends TableImpl<PublishedArticleImageRecord
     }
 
     private PublishedArticleImage(Name alias, Table<PublishedArticleImageRecord> aliased, Field<?>[] parameters, Condition where) {
-        super(alias, null, aliased, parameters, DSL.comment(""), TableOptions.table(), where);
+        super(alias, aliased == null ? new LazySchema(DSL.name("public"), DSL.comment(""), () -> Public.PUBLIC) : null, aliased, parameters, DSL.comment(""), TableOptions.table(), where);
     }
 
     /**
@@ -132,7 +134,7 @@ public class PublishedArticleImage extends TableImpl<PublishedArticleImageRecord
 
         @Override
         public PublishedArticleImagePath as(Table<?> alias) {
-            return new PublishedArticleImagePath(alias.getQualifiedName(), this);
+            return new PublishedArticleImagePath(alias.getUnqualifiedName(), this);
         }
     }
 
@@ -176,7 +178,7 @@ public class PublishedArticleImage extends TableImpl<PublishedArticleImageRecord
 
     @Override
     public PublishedArticleImage as(Table<?> alias) {
-        return new PublishedArticleImage(alias.getQualifiedName(), this);
+        return new PublishedArticleImage(alias.getUnqualifiedName(), this);
     }
 
     /**
@@ -208,7 +210,7 @@ public class PublishedArticleImage extends TableImpl<PublishedArticleImageRecord
      */
     @Override
     public PublishedArticleImage where(Condition condition) {
-        return new PublishedArticleImage(getQualifiedName(), aliased() ? this : null, null, condition);
+        return new PublishedArticleImage(getQualifiedName(), aliased() ? this : null, null, Internal.condition(this, condition));
     }
 
     /**
@@ -275,7 +277,7 @@ public class PublishedArticleImage extends TableImpl<PublishedArticleImageRecord
      * Create an inline derived table from this table
      */
     @Override
-    public PublishedArticleImage whereExists(Select<?> select) {
+    public PublishedArticleImage whereExists(TableLike<?> select) {
         return where(DSL.exists(select));
     }
 
@@ -283,7 +285,7 @@ public class PublishedArticleImage extends TableImpl<PublishedArticleImageRecord
      * Create an inline derived table from this table
      */
     @Override
-    public PublishedArticleImage whereNotExists(Select<?> select) {
+    public PublishedArticleImage whereNotExists(TableLike<?> select) {
         return where(DSL.notExists(select));
     }
 }

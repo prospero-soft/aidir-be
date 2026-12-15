@@ -22,13 +22,15 @@ import org.jooq.QueryPart;
 import org.jooq.Record;
 import org.jooq.SQL;
 import org.jooq.Schema;
-import org.jooq.Select;
 import org.jooq.Stringly;
 import org.jooq.Table;
 import org.jooq.TableField;
+import org.jooq.TableLike;
 import org.jooq.TableOptions;
 import org.jooq.UniqueKey;
 import org.jooq.impl.DSL;
+import org.jooq.impl.Internal;
+import org.jooq.impl.LazySchema;
 import org.jooq.impl.SQLDataType;
 import org.jooq.impl.TableImpl;
 
@@ -36,6 +38,7 @@ import ro.prospero.aidir.jooq.generated.Keys;
 import ro.prospero.aidir.jooq.generated.Public;
 import ro.prospero.aidir.jooq.generated.tables.Account.AccountPath;
 import ro.prospero.aidir.jooq.generated.tables.ToolImageMetadata.ToolImageMetadataPath;
+import ro.prospero.aidir.jooq.generated.tables.ToolPromotion.ToolPromotionPath;
 import ro.prospero.aidir.jooq.generated.tables.ToolSubmission.ToolSubmissionPath;
 import ro.prospero.aidir.jooq.generated.tables.records.ToolRecord;
 
@@ -64,7 +67,7 @@ public class Tool extends TableImpl<ToolRecord> {
     /**
      * The column <code>public.tool.id</code>.
      */
-    public final TableField<ToolRecord, Long> ID = createField(DSL.name("id"), SQLDataType.BIGINT.nullable(false).identity(true), this, "");
+    public final TableField<ToolRecord, Long> ID = createField(DSL.name("id"), SQLDataType.BIGINT.nullable(false).generatedByDefaultAsIdentity(), this, "");
 
     /**
      * The column <code>public.tool.tool_submission_id</code>.
@@ -211,7 +214,7 @@ public class Tool extends TableImpl<ToolRecord> {
     }
 
     private Tool(Name alias, Table<ToolRecord> aliased, Field<?>[] parameters, Condition where) {
-        super(alias, null, aliased, parameters, DSL.comment(""), TableOptions.table(), where);
+        super(alias, aliased == null ? new LazySchema(DSL.name("public"), DSL.comment(""), () -> Public.PUBLIC) : null, aliased, parameters, DSL.comment(""), TableOptions.table(), where);
     }
 
     /**
@@ -264,7 +267,7 @@ public class Tool extends TableImpl<ToolRecord> {
 
         @Override
         public ToolPath as(Table<?> alias) {
-            return new ToolPath(alias.getQualifiedName(), this);
+            return new ToolPath(alias.getUnqualifiedName(), this);
         }
     }
 
@@ -331,6 +334,19 @@ public class Tool extends TableImpl<ToolRecord> {
         return _toolImageMetadata;
     }
 
+    private transient ToolPromotionPath _toolPromotion;
+
+    /**
+     * Get the implicit to-many join path to the
+     * <code>public.tool_promotion</code> table
+     */
+    public ToolPromotionPath toolPromotion() {
+        if (_toolPromotion == null)
+            _toolPromotion = new ToolPromotionPath(this, null, Keys.TOOL_PROMOTION__TOOL_PROMOTION_TOOL_ID_FKEY.getInverseKey());
+
+        return _toolPromotion;
+    }
+
     @Override
     public Tool as(String alias) {
         return new Tool(DSL.name(alias), this);
@@ -343,7 +359,7 @@ public class Tool extends TableImpl<ToolRecord> {
 
     @Override
     public Tool as(Table<?> alias) {
-        return new Tool(alias.getQualifiedName(), this);
+        return new Tool(alias.getUnqualifiedName(), this);
     }
 
     /**
@@ -375,7 +391,7 @@ public class Tool extends TableImpl<ToolRecord> {
      */
     @Override
     public Tool where(Condition condition) {
-        return new Tool(getQualifiedName(), aliased() ? this : null, null, condition);
+        return new Tool(getQualifiedName(), aliased() ? this : null, null, Internal.condition(this, condition));
     }
 
     /**
@@ -442,7 +458,7 @@ public class Tool extends TableImpl<ToolRecord> {
      * Create an inline derived table from this table
      */
     @Override
-    public Tool whereExists(Select<?> select) {
+    public Tool whereExists(TableLike<?> select) {
         return where(DSL.exists(select));
     }
 
@@ -450,7 +466,7 @@ public class Tool extends TableImpl<ToolRecord> {
      * Create an inline derived table from this table
      */
     @Override
-    public Tool whereNotExists(Select<?> select) {
+    public Tool whereNotExists(TableLike<?> select) {
         return where(DSL.notExists(select));
     }
 }

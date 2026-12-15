@@ -17,13 +17,15 @@ import org.jooq.QueryPart;
 import org.jooq.Record;
 import org.jooq.SQL;
 import org.jooq.Schema;
-import org.jooq.Select;
 import org.jooq.Stringly;
 import org.jooq.Table;
 import org.jooq.TableField;
+import org.jooq.TableLike;
 import org.jooq.TableOptions;
 import org.jooq.UniqueKey;
 import org.jooq.impl.DSL;
+import org.jooq.impl.Internal;
+import org.jooq.impl.LazySchema;
 import org.jooq.impl.SQLDataType;
 import org.jooq.impl.TableImpl;
 
@@ -65,7 +67,7 @@ public class Skill extends TableImpl<SkillRecord> {
     }
 
     private Skill(Name alias, Table<SkillRecord> aliased, Field<?>[] parameters, Condition where) {
-        super(alias, null, aliased, parameters, DSL.comment(""), TableOptions.table(), where);
+        super(alias, aliased == null ? new LazySchema(DSL.name("public"), DSL.comment(""), () -> Public.PUBLIC) : null, aliased, parameters, DSL.comment(""), TableOptions.table(), where);
     }
 
     /**
@@ -118,7 +120,7 @@ public class Skill extends TableImpl<SkillRecord> {
 
         @Override
         public SkillPath as(Table<?> alias) {
-            return new SkillPath(alias.getQualifiedName(), this);
+            return new SkillPath(alias.getUnqualifiedName(), this);
         }
     }
 
@@ -165,7 +167,7 @@ public class Skill extends TableImpl<SkillRecord> {
 
     @Override
     public Skill as(Table<?> alias) {
-        return new Skill(alias.getQualifiedName(), this);
+        return new Skill(alias.getUnqualifiedName(), this);
     }
 
     /**
@@ -197,7 +199,7 @@ public class Skill extends TableImpl<SkillRecord> {
      */
     @Override
     public Skill where(Condition condition) {
-        return new Skill(getQualifiedName(), aliased() ? this : null, null, condition);
+        return new Skill(getQualifiedName(), aliased() ? this : null, null, Internal.condition(this, condition));
     }
 
     /**
@@ -264,7 +266,7 @@ public class Skill extends TableImpl<SkillRecord> {
      * Create an inline derived table from this table
      */
     @Override
-    public Skill whereExists(Select<?> select) {
+    public Skill whereExists(TableLike<?> select) {
         return where(DSL.exists(select));
     }
 
@@ -272,7 +274,7 @@ public class Skill extends TableImpl<SkillRecord> {
      * Create an inline derived table from this table
      */
     @Override
-    public Skill whereNotExists(Select<?> select) {
+    public Skill whereNotExists(TableLike<?> select) {
         return where(DSL.notExists(select));
     }
 }

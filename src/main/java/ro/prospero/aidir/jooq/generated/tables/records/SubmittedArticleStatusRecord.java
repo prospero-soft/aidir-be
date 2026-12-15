@@ -59,6 +59,6 @@ public class SubmittedArticleStatusRecord extends UpdatableRecordImpl<SubmittedA
         super(SubmittedArticleStatus.SUBMITTED_ARTICLE_STATUS);
 
         setName(name);
-        resetChangedOnNotNull();
+        resetTouchedOnNotNull();
     }
 }

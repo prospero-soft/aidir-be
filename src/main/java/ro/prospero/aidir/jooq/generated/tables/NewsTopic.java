@@ -17,13 +17,15 @@ import org.jooq.QueryPart;
 import org.jooq.Record;
 import org.jooq.SQL;
 import org.jooq.Schema;
-import org.jooq.Select;
 import org.jooq.Stringly;
 import org.jooq.Table;
 import org.jooq.TableField;
+import org.jooq.TableLike;
 import org.jooq.TableOptions;
 import org.jooq.UniqueKey;
 import org.jooq.impl.DSL;
+import org.jooq.impl.Internal;
+import org.jooq.impl.LazySchema;
 import org.jooq.impl.SQLDataType;
 import org.jooq.impl.TableImpl;
 
@@ -69,7 +71,7 @@ public class NewsTopic extends TableImpl<NewsTopicRecord> {
     }
 
     private NewsTopic(Name alias, Table<NewsTopicRecord> aliased, Field<?>[] parameters, Condition where) {
-        super(alias, null, aliased, parameters, DSL.comment(""), TableOptions.table(), where);
+        super(alias, aliased == null ? new LazySchema(DSL.name("public"), DSL.comment(""), () -> Public.PUBLIC) : null, aliased, parameters, DSL.comment(""), TableOptions.table(), where);
     }
 
     /**
@@ -122,7 +124,7 @@ public class NewsTopic extends TableImpl<NewsTopicRecord> {
 
         @Override
         public NewsTopicPath as(Table<?> alias) {
-            return new NewsTopicPath(alias.getQualifiedName(), this);
+            return new NewsTopicPath(alias.getUnqualifiedName(), this);
         }
     }
 
@@ -211,7 +213,7 @@ public class NewsTopic extends TableImpl<NewsTopicRecord> {
 
     @Override
     public NewsTopic as(Table<?> alias) {
-        return new NewsTopic(alias.getQualifiedName(), this);
+        return new NewsTopic(alias.getUnqualifiedName(), this);
     }
 
     /**
@@ -243,7 +245,7 @@ public class NewsTopic extends TableImpl<NewsTopicRecord> {
      */
     @Override
     public NewsTopic where(Condition condition) {
-        return new NewsTopic(getQualifiedName(), aliased() ? this : null, null, condition);
+        return new NewsTopic(getQualifiedName(), aliased() ? this : null, null, Internal.condition(this, condition));
     }
 
     /**
@@ -310,7 +312,7 @@ public class NewsTopic extends TableImpl<NewsTopicRecord> {
      * Create an inline derived table from this table
      */
     @Override
-    public NewsTopic whereExists(Select<?> select) {
+    public NewsTopic whereExists(TableLike<?> select) {
         return where(DSL.exists(select));
     }
 
@@ -318,7 +320,7 @@ public class NewsTopic extends TableImpl<NewsTopicRecord> {
      * Create an inline derived table from this table
      */
     @Override
-    public NewsTopic whereNotExists(Select<?> select) {
+    public NewsTopic whereNotExists(TableLike<?> select) {
         return where(DSL.notExists(select));
     }
 }

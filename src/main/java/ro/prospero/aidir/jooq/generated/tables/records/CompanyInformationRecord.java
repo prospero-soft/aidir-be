@@ -104,6 +104,6 @@ public class CompanyInformationRecord extends UpdatableRecordImpl<CompanyInforma
         setOfficialName(officialName);
         setWebsiteUrl(websiteUrl);
         setDescription(description);
-        resetChangedOnNotNull();
+        resetTouchedOnNotNull();
     }
 }

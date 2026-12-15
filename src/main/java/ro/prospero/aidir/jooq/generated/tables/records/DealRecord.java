@@ -316,6 +316,6 @@ public class DealRecord extends UpdatableRecordImpl<DealRecord> {
         setUpdatedAt(updatedAt);
         setSubmittedAt(submittedAt);
         setReviewedAt(reviewedAt);
-        resetChangedOnNotNull();
+        resetTouchedOnNotNull();
     }
 }

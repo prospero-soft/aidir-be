@@ -11,10 +11,12 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.server.ResponseStatusException;
+import ro.prospero.aidir.data.PromotedToolsDTO;
 import ro.prospero.aidir.data.ToolBrowseQuery;
 import ro.prospero.aidir.data.ToolDetailsDTO;
 import ro.prospero.aidir.data.ToolPage;
 import ro.prospero.aidir.data.ToolSort;
+import ro.prospero.aidir.service.PublicToolPromotionService;
 import ro.prospero.aidir.service.ToolBrowseService;
 import ro.prospero.aidir.service.ToolDetailsService;
 
@@ -24,6 +26,19 @@ import ro.prospero.aidir.service.ToolDetailsService;
 public class ToolEndpoint {
     private ToolDetailsService toolDetailsService;
     private ToolBrowseService toolBrowseService;
+    private PublicToolPromotionService toolPromotionService;
+
+    /**
+     * Today's tool slots outside the directory: the homepage's directory preview and the tool pages' Featured
+     * Tools, each led by its promotions and filled up with the newest listings.
+     *
+     * @param exclude the tool whose page is asking, which is never featured on itself
+     */
+    @GetMapping("promoted")
+    @ResponseBody
+    public PromotedToolsDTO promoted(@RequestParam(required = false) Long exclude) {
+        return toolPromotionService.promoted(exclude);
+    }
 
     /**
      * The directory. Every parameter is optional, and with none of them this is the front page of the

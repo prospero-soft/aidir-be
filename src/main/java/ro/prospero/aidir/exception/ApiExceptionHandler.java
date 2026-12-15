@@ -21,6 +21,7 @@ import java.sql.SQLException;
 public class ApiExceptionHandler {
     private static final String UNIQUE_VIOLATION = "23505";
     private static final String FOREIGN_KEY_VIOLATION = "23503";
+    private static final String EXCLUSION_VIOLATION = "23P01";
     private static final Logger LOGGER = LoggerFactory.getLogger(ApiExceptionHandler.class);
 
     /**
@@ -30,6 +31,14 @@ public class ApiExceptionHandler {
     @ExceptionHandler(ApiPayloadValidationException.class)
     public ProblemDetail onInvalidPayload(ApiPayloadValidationException exception) {
         ProblemDetail problemDetail = ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, exception.getMessage());
+        problemDetail.setProperty("constraintViolations", exception.getConstraintViolations());
+        return problemDetail;
+    }
+
+    /** Well-formed, but beaten to the dates by another booking: the violations say which placements lost. */
+    @ExceptionHandler(SlotUnavailableException.class)
+    public ProblemDetail onSlotUnavailable(SlotUnavailableException exception) {
+        ProblemDetail problemDetail = ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, exception.getMessage());
         problemDetail.setProperty("constraintViolations", exception.getConstraintViolations());
         return problemDetail;
     }
@@ -70,6 +79,13 @@ public class ApiExceptionHandler {
             return ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT,
                                                     "That record already exists. If this was a sign-up, "
                                                     + "the email address is already registered.");
+        }
+
+        // promo_booking_one_per_buyer: the service checks this first, so reaching the constraint means two
+        // requests of the same vendor's raced past each other.
+        if (EXCLUSION_VIOLATION.equals(sqlState)) {
+            return ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT,
+                                                    "You already have this slot on some of those dates.");
         }
 
         if (FOREIGN_KEY_VIOLATION.equals(sqlState)) {

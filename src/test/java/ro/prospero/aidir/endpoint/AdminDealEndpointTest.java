@@ -2,6 +2,7 @@ package ro.prospero.aidir.endpoint;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.http.MediaType;
+import ro.prospero.aidir.data.PublicDealSlotsDTO;
 
 import java.util.List;
 
@@ -71,5 +72,27 @@ class AdminDealEndpointTest extends EndpointSecurityTestBase {
         mockMvc.perform(get("/api/deals"))
                .andExpect(status().isOk())
                .andExpect(jsonPath("$").isArray());
+    }
+
+    @Test
+    void thePromoSlotsAreOpenToAnyone() throws Exception {
+        when(publicDealService.slots()).thenReturn(new PublicDealSlotsDTO(List.of(), List.of(), List.of()));
+
+        mockMvc.perform(get("/api/deals/slots"))
+               .andExpect(status().isOk())
+               .andExpect(jsonPath("$.banner").isArray())
+               .andExpect(jsonPath("$.homepage").isArray())
+               .andExpect(jsonPath("$.spotlights").isArray());
+    }
+
+    @Test
+    void clearingTheDevPromosIsTheAdminsAndAnswersHowManyWent() throws Exception {
+        when(dealReviewService.devClearPromos()).thenReturn(3);
+
+        mockMvc.perform(postWithCsrf("/api/admin/deals/devClearPromos").cookie(signIn(VENDOR)))
+               .andExpect(status().isForbidden());
+        mockMvc.perform(postWithCsrf("/api/admin/deals/devClearPromos").cookie(signIn(ADMIN)))
+               .andExpect(status().isOk())
+               .andExpect(jsonPath("$").value(3));
     }
 }

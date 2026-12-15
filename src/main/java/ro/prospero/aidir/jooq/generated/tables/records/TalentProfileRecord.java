@@ -271,6 +271,6 @@ public class TalentProfileRecord extends UpdatableRecordImpl<TalentProfileRecord
         setLinkPortfolio(linkPortfolio);
         setLinkOther(linkOther);
         setCreatedAt(createdAt);
-        resetChangedOnNotNull();
+        resetTouchedOnNotNull();
     }
 }

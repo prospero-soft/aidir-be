@@ -19,13 +19,15 @@ import org.jooq.QueryPart;
 import org.jooq.Record;
 import org.jooq.SQL;
 import org.jooq.Schema;
-import org.jooq.Select;
 import org.jooq.Stringly;
 import org.jooq.Table;
 import org.jooq.TableField;
+import org.jooq.TableLike;
 import org.jooq.TableOptions;
 import org.jooq.UniqueKey;
 import org.jooq.impl.DSL;
+import org.jooq.impl.Internal;
+import org.jooq.impl.LazySchema;
 import org.jooq.impl.SQLDataType;
 import org.jooq.impl.TableImpl;
 
@@ -82,7 +84,7 @@ public class TalentLanguage extends TableImpl<TalentLanguageRecord> {
     }
 
     private TalentLanguage(Name alias, Table<TalentLanguageRecord> aliased, Field<?>[] parameters, Condition where) {
-        super(alias, null, aliased, parameters, DSL.comment(""), TableOptions.table(), where);
+        super(alias, aliased == null ? new LazySchema(DSL.name("public"), DSL.comment(""), () -> Public.PUBLIC) : null, aliased, parameters, DSL.comment(""), TableOptions.table(), where);
     }
 
     /**
@@ -135,7 +137,7 @@ public class TalentLanguage extends TableImpl<TalentLanguageRecord> {
 
         @Override
         public TalentLanguagePath as(Table<?> alias) {
-            return new TalentLanguagePath(alias.getQualifiedName(), this);
+            return new TalentLanguagePath(alias.getUnqualifiedName(), this);
         }
     }
 
@@ -191,7 +193,7 @@ public class TalentLanguage extends TableImpl<TalentLanguageRecord> {
 
     @Override
     public TalentLanguage as(Table<?> alias) {
-        return new TalentLanguage(alias.getQualifiedName(), this);
+        return new TalentLanguage(alias.getUnqualifiedName(), this);
     }
 
     /**
@@ -223,7 +225,7 @@ public class TalentLanguage extends TableImpl<TalentLanguageRecord> {
      */
     @Override
     public TalentLanguage where(Condition condition) {
-        return new TalentLanguage(getQualifiedName(), aliased() ? this : null, null, condition);
+        return new TalentLanguage(getQualifiedName(), aliased() ? this : null, null, Internal.condition(this, condition));
     }
 
     /**
@@ -290,7 +292,7 @@ public class TalentLanguage extends TableImpl<TalentLanguageRecord> {
      * Create an inline derived table from this table
      */
     @Override
-    public TalentLanguage whereExists(Select<?> select) {
+    public TalentLanguage whereExists(TableLike<?> select) {
         return where(DSL.exists(select));
     }
 
@@ -298,7 +300,7 @@ public class TalentLanguage extends TableImpl<TalentLanguageRecord> {
      * Create an inline derived table from this table
      */
     @Override
-    public TalentLanguage whereNotExists(Select<?> select) {
+    public TalentLanguage whereNotExists(TableLike<?> select) {
         return where(DSL.notExists(select));
     }
 }

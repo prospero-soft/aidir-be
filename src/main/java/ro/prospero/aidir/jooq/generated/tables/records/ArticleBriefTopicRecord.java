@@ -74,6 +74,6 @@ public class ArticleBriefTopicRecord extends UpdatableRecordImpl<ArticleBriefTop
 
         setArticleBriefId(articleBriefId);
         setTopic(topic);
-        resetChangedOnNotNull();
+        resetTouchedOnNotNull();
     }
 }

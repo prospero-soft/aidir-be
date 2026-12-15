@@ -408,6 +408,6 @@ public class ArticleBriefRecord extends UpdatableRecordImpl<ArticleBriefRecord> 
         setAssignedAt(assignedAt);
         setCompletedAt(completedAt);
         setPaidAt(paidAt);
-        resetChangedOnNotNull();
+        resetTouchedOnNotNull();
     }
 }

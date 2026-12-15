@@ -18,7 +18,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 class DealSubmissionRulesTest {
     private static final LocalDate TODAY = LocalDate.of(2026, 10, 12);
-    private static final Schedule SCHEDULE = new Schedule(30, TODAY);
+    private static final Schedule SCHEDULE = new Schedule(30, TODAY, null);
     private static final Basics BASICS = new Basics("Acme Writer", "Writing & Content Creation", "Write faster",
                                                    "/media/deals/1/logo-abc.png", "Writes everything faster.");
     private static final Info NO_INFO = new Info(null, null);
@@ -87,7 +87,7 @@ class DealSubmissionRulesTest {
 
     @Test
     void theScheduleNeedsAKnownDurationAndAStartThatIsNotPast() {
-        PlacementContent content = new PlacementContent(new Schedule(10, TODAY.minusDays(1)), NO_INFO,
+        PlacementContent content = new PlacementContent(new Schedule(10, TODAY.minusDays(1), null), NO_INFO,
                                                         offer(OfferType.FIXED));
 
         assertThat(check(Placement.HOMEPAGE, content))

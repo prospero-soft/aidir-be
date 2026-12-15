@@ -17,19 +17,22 @@ import org.jooq.QueryPart;
 import org.jooq.Record;
 import org.jooq.SQL;
 import org.jooq.Schema;
-import org.jooq.Select;
 import org.jooq.Stringly;
 import org.jooq.Table;
 import org.jooq.TableField;
+import org.jooq.TableLike;
 import org.jooq.TableOptions;
 import org.jooq.UniqueKey;
 import org.jooq.impl.DSL;
+import org.jooq.impl.Internal;
+import org.jooq.impl.LazySchema;
 import org.jooq.impl.SQLDataType;
 import org.jooq.impl.TableImpl;
 
 import ro.prospero.aidir.jooq.generated.Keys;
 import ro.prospero.aidir.jooq.generated.Public;
 import ro.prospero.aidir.jooq.generated.tables.Deal.DealPath;
+import ro.prospero.aidir.jooq.generated.tables.ToolPromotion.ToolPromotionPath;
 import ro.prospero.aidir.jooq.generated.tables.records.DealStatusRecord;
 
 
@@ -64,7 +67,7 @@ public class DealStatus extends TableImpl<DealStatusRecord> {
     }
 
     private DealStatus(Name alias, Table<DealStatusRecord> aliased, Field<?>[] parameters, Condition where) {
-        super(alias, null, aliased, parameters, DSL.comment(""), TableOptions.table(), where);
+        super(alias, aliased == null ? new LazySchema(DSL.name("public"), DSL.comment(""), () -> Public.PUBLIC) : null, aliased, parameters, DSL.comment(""), TableOptions.table(), where);
     }
 
     /**
@@ -117,7 +120,7 @@ public class DealStatus extends TableImpl<DealStatusRecord> {
 
         @Override
         public DealStatusPath as(Table<?> alias) {
-            return new DealStatusPath(alias.getQualifiedName(), this);
+            return new DealStatusPath(alias.getUnqualifiedName(), this);
         }
     }
 
@@ -143,6 +146,19 @@ public class DealStatus extends TableImpl<DealStatusRecord> {
         return _deal;
     }
 
+    private transient ToolPromotionPath _toolPromotion;
+
+    /**
+     * Get the implicit to-many join path to the
+     * <code>public.tool_promotion</code> table
+     */
+    public ToolPromotionPath toolPromotion() {
+        if (_toolPromotion == null)
+            _toolPromotion = new ToolPromotionPath(this, null, Keys.TOOL_PROMOTION__TOOL_PROMOTION_STATUS_FKEY.getInverseKey());
+
+        return _toolPromotion;
+    }
+
     @Override
     public DealStatus as(String alias) {
         return new DealStatus(DSL.name(alias), this);
@@ -155,7 +171,7 @@ public class DealStatus extends TableImpl<DealStatusRecord> {
 
     @Override
     public DealStatus as(Table<?> alias) {
-        return new DealStatus(alias.getQualifiedName(), this);
+        return new DealStatus(alias.getUnqualifiedName(), this);
     }
 
     /**
@@ -187,7 +203,7 @@ public class DealStatus extends TableImpl<DealStatusRecord> {
      */
     @Override
     public DealStatus where(Condition condition) {
-        return new DealStatus(getQualifiedName(), aliased() ? this : null, null, condition);
+        return new DealStatus(getQualifiedName(), aliased() ? this : null, null, Internal.condition(this, condition));
     }
 
     /**
@@ -254,7 +270,7 @@ public class DealStatus extends TableImpl<DealStatusRecord> {
      * Create an inline derived table from this table
      */
     @Override
-    public DealStatus whereExists(Select<?> select) {
+    public DealStatus whereExists(TableLike<?> select) {
         return where(DSL.exists(select));
     }
 
@@ -262,7 +278,7 @@ public class DealStatus extends TableImpl<DealStatusRecord> {
      * Create an inline derived table from this table
      */
     @Override
-    public DealStatus whereNotExists(Select<?> select) {
+    public DealStatus whereNotExists(TableLike<?> select) {
         return where(DSL.notExists(select));
     }
 }

@@ -482,6 +482,6 @@ public class ToolRecord extends UpdatableRecordImpl<ToolRecord> {
         setApprovedAt(approvedAt);
         setUpdatedAt(updatedAt);
         setPublished(published);
-        resetChangedOnNotNull();
+        resetTouchedOnNotNull();
     }
 }

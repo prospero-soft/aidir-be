@@ -19,7 +19,9 @@ import ro.prospero.aidir.data.ToolPage;
 import ro.prospero.aidir.data.ToolPlan.PaymentType;
 import ro.prospero.aidir.data.ToolSearchHit;
 import ro.prospero.aidir.jooq.generated.tables.records.ToolRecord;
+import ro.prospero.aidir.service.PublicToolPromotionService.Running;
 
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.EnumMap;
 import java.util.LinkedHashMap;
@@ -64,13 +66,16 @@ public class ToolBrowseService {
     private final DSLContext dslContext;
     private final DocumentSearchService documentSearchService;
     private final ToolCards toolCards;
+    private final PublicToolPromotionService toolPromotions;
 
     public ToolBrowseService(DSLContext dslContext,
                              DocumentSearchService documentSearchService,
-                             ToolCards toolCards) {
+                             ToolCards toolCards,
+                             PublicToolPromotionService toolPromotions) {
         this.dslContext = dslContext;
         this.documentSearchService = documentSearchService;
         this.toolCards = toolCards;
+        this.toolPromotions = toolPromotions;
     }
 
     public ToolPage browse(ToolBrowseQuery query) {
@@ -98,18 +103,51 @@ public class ToolBrowseService {
                                .where(all)
                                .fetchOne(0, long.class);
 
-        List<ToolRecord> rows = dslContext.selectFrom(TOOL)
-                                          .where(all)
-                                          .orderBy(ordering(query, rankedIds))
-                                          .limit(query.size())
-                                          .offset(query.offset())
-                                          .fetch();
+        // The promoted tools that pass the filters lead the first page, and are left out of the organic
+        // results on every page, so the total still counts each tool once and paging never repeats one.
+        List<Running> promoted = promotedMatching(all, query.selected(ToolFilter.CATEGORY));
+        List<Long> promotedIds = promoted.stream().map(Running::toolId).toList();
+        PageSplit split = PageSplit.of(promotedIds.size(), query.offset(), query.size());
+        List<ToolRecord> rows = new ArrayList<>(toolPromotions.toolRows(
+                promotedIds.subList(split.promotedFrom(), split.promotedTo())));
+        rows.addAll(dslContext.selectFrom(TOOL)
+                              .where(promotedIds.isEmpty() ? all : all.and(TOOL.ID.notIn(promotedIds)))
+                              .orderBy(ordering(query, rankedIds))
+                              .limit(split.organicLimit())
+                              .offset(split.organicOffset())
+                              .fetch());
 
-        return new ToolPage(toolCards.toCards(rows),
+        return new ToolPage(toolCards.toCards(rows, PublicToolPromotionService.promotions(promoted)),
                             total,
                             query.page(),
                             query.size(),
                             facets(base, conditions, query));
+    }
+
+    /**
+     * How a page of {@code size} rows from {@code offset} divides between the promoted rows, which come
+     * first in the whole result, and the organic ones after them.
+     */
+    record PageSplit(int promotedFrom, int promotedTo, int organicOffset, int organicLimit) {
+        static PageSplit of(int promoted, int offset, int size) {
+            int from = Math.min(offset, promoted);
+            int to = Math.min(offset + size, promoted);
+            return new PageSplit(from, to, Math.max(0, offset - promoted), size - (to - from));
+        }
+    }
+
+    /** Today's directory promotions, in their order, among the tools {@code all} lets through. */
+    private List<Running> promotedMatching(Condition all, List<String> categories) {
+        List<Running> promoted = toolPromotions.forBrowse(categories);
+        if (promoted.isEmpty()) {
+            return List.of();
+        }
+        Set<Long> matching = dslContext.select(TOOL.ID)
+                                       .from(TOOL)
+                                       .where(all)
+                                       .and(TOOL.ID.in(promoted.stream().map(Running::toolId).toList()))
+                                       .fetchSet(TOOL.ID);
+        return promoted.stream().filter(entry -> matching.contains(entry.toolId())).toList();
     }
 
     /**

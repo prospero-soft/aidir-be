@@ -20,13 +20,15 @@ import org.jooq.QueryPart;
 import org.jooq.Record;
 import org.jooq.SQL;
 import org.jooq.Schema;
-import org.jooq.Select;
 import org.jooq.Stringly;
 import org.jooq.Table;
 import org.jooq.TableField;
+import org.jooq.TableLike;
 import org.jooq.TableOptions;
 import org.jooq.UniqueKey;
 import org.jooq.impl.DSL;
+import org.jooq.impl.Internal;
+import org.jooq.impl.LazySchema;
 import org.jooq.impl.SQLDataType;
 import org.jooq.impl.TableImpl;
 
@@ -60,7 +62,7 @@ public class TalentCertification extends TableImpl<TalentCertificationRecord> {
     /**
      * The column <code>public.talent_certification.id</code>.
      */
-    public final TableField<TalentCertificationRecord, Long> ID = createField(DSL.name("id"), SQLDataType.BIGINT.nullable(false).identity(true), this, "");
+    public final TableField<TalentCertificationRecord, Long> ID = createField(DSL.name("id"), SQLDataType.BIGINT.nullable(false).generatedByDefaultAsIdentity(), this, "");
 
     /**
      * The column <code>public.talent_certification.account_id</code>.
@@ -92,7 +94,7 @@ public class TalentCertification extends TableImpl<TalentCertificationRecord> {
     }
 
     private TalentCertification(Name alias, Table<TalentCertificationRecord> aliased, Field<?>[] parameters, Condition where) {
-        super(alias, null, aliased, parameters, DSL.comment(""), TableOptions.table(), where);
+        super(alias, aliased == null ? new LazySchema(DSL.name("public"), DSL.comment(""), () -> Public.PUBLIC) : null, aliased, parameters, DSL.comment(""), TableOptions.table(), where);
     }
 
     /**
@@ -147,7 +149,7 @@ public class TalentCertification extends TableImpl<TalentCertificationRecord> {
 
         @Override
         public TalentCertificationPath as(Table<?> alias) {
-            return new TalentCertificationPath(alias.getQualifiedName(), this);
+            return new TalentCertificationPath(alias.getUnqualifiedName(), this);
         }
     }
 
@@ -196,7 +198,7 @@ public class TalentCertification extends TableImpl<TalentCertificationRecord> {
 
     @Override
     public TalentCertification as(Table<?> alias) {
-        return new TalentCertification(alias.getQualifiedName(), this);
+        return new TalentCertification(alias.getUnqualifiedName(), this);
     }
 
     /**
@@ -228,7 +230,7 @@ public class TalentCertification extends TableImpl<TalentCertificationRecord> {
      */
     @Override
     public TalentCertification where(Condition condition) {
-        return new TalentCertification(getQualifiedName(), aliased() ? this : null, null, condition);
+        return new TalentCertification(getQualifiedName(), aliased() ? this : null, null, Internal.condition(this, condition));
     }
 
     /**
@@ -295,7 +297,7 @@ public class TalentCertification extends TableImpl<TalentCertificationRecord> {
      * Create an inline derived table from this table
      */
     @Override
-    public TalentCertification whereExists(Select<?> select) {
+    public TalentCertification whereExists(TableLike<?> select) {
         return where(DSL.exists(select));
     }
 
@@ -303,7 +305,7 @@ public class TalentCertification extends TableImpl<TalentCertificationRecord> {
      * Create an inline derived table from this table
      */
     @Override
-    public TalentCertification whereNotExists(Select<?> select) {
+    public TalentCertification whereNotExists(TableLike<?> select) {
         return where(DSL.notExists(select));
     }
 }

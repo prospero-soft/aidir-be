@@ -22,13 +22,15 @@ import org.jooq.QueryPart;
 import org.jooq.Record;
 import org.jooq.SQL;
 import org.jooq.Schema;
-import org.jooq.Select;
 import org.jooq.Stringly;
 import org.jooq.Table;
 import org.jooq.TableField;
+import org.jooq.TableLike;
 import org.jooq.TableOptions;
 import org.jooq.UniqueKey;
 import org.jooq.impl.DSL;
+import org.jooq.impl.Internal;
+import org.jooq.impl.LazySchema;
 import org.jooq.impl.SQLDataType;
 import org.jooq.impl.TableImpl;
 
@@ -66,7 +68,7 @@ public class ToolSubmission extends TableImpl<ToolSubmissionRecord> {
     /**
      * The column <code>public.tool_submission.id</code>.
      */
-    public final TableField<ToolSubmissionRecord, Long> ID = createField(DSL.name("id"), SQLDataType.BIGINT.nullable(false).identity(true), this, "");
+    public final TableField<ToolSubmissionRecord, Long> ID = createField(DSL.name("id"), SQLDataType.BIGINT.nullable(false).generatedByDefaultAsIdentity(), this, "");
 
     /**
      * The column <code>public.tool_submission.account_id</code>.
@@ -203,7 +205,7 @@ public class ToolSubmission extends TableImpl<ToolSubmissionRecord> {
     }
 
     private ToolSubmission(Name alias, Table<ToolSubmissionRecord> aliased, Field<?>[] parameters, Condition where) {
-        super(alias, null, aliased, parameters, DSL.comment(""), TableOptions.table(), where);
+        super(alias, aliased == null ? new LazySchema(DSL.name("public"), DSL.comment(""), () -> Public.PUBLIC) : null, aliased, parameters, DSL.comment(""), TableOptions.table(), where);
     }
 
     /**
@@ -256,7 +258,7 @@ public class ToolSubmission extends TableImpl<ToolSubmissionRecord> {
 
         @Override
         public ToolSubmissionPath as(Table<?> alias) {
-            return new ToolSubmissionPath(alias.getQualifiedName(), this);
+            return new ToolSubmissionPath(alias.getUnqualifiedName(), this);
         }
     }
 
@@ -350,7 +352,7 @@ public class ToolSubmission extends TableImpl<ToolSubmissionRecord> {
 
     @Override
     public ToolSubmission as(Table<?> alias) {
-        return new ToolSubmission(alias.getQualifiedName(), this);
+        return new ToolSubmission(alias.getUnqualifiedName(), this);
     }
 
     /**
@@ -382,7 +384,7 @@ public class ToolSubmission extends TableImpl<ToolSubmissionRecord> {
      */
     @Override
     public ToolSubmission where(Condition condition) {
-        return new ToolSubmission(getQualifiedName(), aliased() ? this : null, null, condition);
+        return new ToolSubmission(getQualifiedName(), aliased() ? this : null, null, Internal.condition(this, condition));
     }
 
     /**
@@ -449,7 +451,7 @@ public class ToolSubmission extends TableImpl<ToolSubmissionRecord> {
      * Create an inline derived table from this table
      */
     @Override
-    public ToolSubmission whereExists(Select<?> select) {
+    public ToolSubmission whereExists(TableLike<?> select) {
         return where(DSL.exists(select));
     }
 
@@ -457,7 +459,7 @@ public class ToolSubmission extends TableImpl<ToolSubmissionRecord> {
      * Create an inline derived table from this table
      */
     @Override
-    public ToolSubmission whereNotExists(Select<?> select) {
+    public ToolSubmission whereNotExists(TableLike<?> select) {
         return where(DSL.notExists(select));
     }
 }

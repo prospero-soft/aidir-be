@@ -226,6 +226,6 @@ public class SubscriptionRecord extends UpdatableRecordImpl<SubscriptionRecord> 
         setCurrency(currency);
         setCancelAtPeriodEnd(cancelAtPeriodEnd);
         setCreatedAt(createdAt);
-        resetChangedOnNotNull();
+        resetTouchedOnNotNull();
     }
 }

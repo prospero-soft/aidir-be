@@ -19,13 +19,15 @@ import org.jooq.QueryPart;
 import org.jooq.Record;
 import org.jooq.SQL;
 import org.jooq.Schema;
-import org.jooq.Select;
 import org.jooq.Stringly;
 import org.jooq.Table;
 import org.jooq.TableField;
+import org.jooq.TableLike;
 import org.jooq.TableOptions;
 import org.jooq.UniqueKey;
 import org.jooq.impl.DSL;
+import org.jooq.impl.Internal;
+import org.jooq.impl.LazySchema;
 import org.jooq.impl.SQLDataType;
 import org.jooq.impl.TableImpl;
 
@@ -71,7 +73,7 @@ public class AccountTypes extends TableImpl<AccountTypesRecord> {
     }
 
     private AccountTypes(Name alias, Table<AccountTypesRecord> aliased, Field<?>[] parameters, Condition where) {
-        super(alias, null, aliased, parameters, DSL.comment(""), TableOptions.table(), where);
+        super(alias, aliased == null ? new LazySchema(DSL.name("public"), DSL.comment(""), () -> Public.PUBLIC) : null, aliased, parameters, DSL.comment(""), TableOptions.table(), where);
     }
 
     /**
@@ -124,7 +126,7 @@ public class AccountTypes extends TableImpl<AccountTypesRecord> {
 
         @Override
         public AccountTypesPath as(Table<?> alias) {
-            return new AccountTypesPath(alias.getQualifiedName(), this);
+            return new AccountTypesPath(alias.getUnqualifiedName(), this);
         }
     }
 
@@ -226,7 +228,7 @@ public class AccountTypes extends TableImpl<AccountTypesRecord> {
 
     @Override
     public AccountTypes as(Table<?> alias) {
-        return new AccountTypes(alias.getQualifiedName(), this);
+        return new AccountTypes(alias.getUnqualifiedName(), this);
     }
 
     /**
@@ -258,7 +260,7 @@ public class AccountTypes extends TableImpl<AccountTypesRecord> {
      */
     @Override
     public AccountTypes where(Condition condition) {
-        return new AccountTypes(getQualifiedName(), aliased() ? this : null, null, condition);
+        return new AccountTypes(getQualifiedName(), aliased() ? this : null, null, Internal.condition(this, condition));
     }
 
     /**
@@ -325,7 +327,7 @@ public class AccountTypes extends TableImpl<AccountTypesRecord> {
      * Create an inline derived table from this table
      */
     @Override
-    public AccountTypes whereExists(Select<?> select) {
+    public AccountTypes whereExists(TableLike<?> select) {
         return where(DSL.exists(select));
     }
 
@@ -333,7 +335,7 @@ public class AccountTypes extends TableImpl<AccountTypesRecord> {
      * Create an inline derived table from this table
      */
     @Override
-    public AccountTypes whereNotExists(Select<?> select) {
+    public AccountTypes whereNotExists(TableLike<?> select) {
         return where(DSL.notExists(select));
     }
 }

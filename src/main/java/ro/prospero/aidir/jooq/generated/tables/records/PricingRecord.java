@@ -49,6 +49,6 @@ public class PricingRecord extends TableRecordImpl<PricingRecord> {
         super(Pricing.PRICING);
 
         setType(type);
-        resetChangedOnNotNull();
+        resetTouchedOnNotNull();
     }
 }

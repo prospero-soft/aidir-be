@@ -158,6 +158,7 @@ public class SecurityConfig {
                                      "/api/search",
                                      "/api/search/preview",
                                      "/api/deals",
+                                     "/api/deals/slots",
                                      "/api/news",
                                      "/api/news/**").permitAll()
                     .requestMatchers(HttpMethod.POST,

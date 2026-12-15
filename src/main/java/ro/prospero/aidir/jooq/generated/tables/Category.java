@@ -17,19 +17,22 @@ import org.jooq.QueryPart;
 import org.jooq.Record;
 import org.jooq.SQL;
 import org.jooq.Schema;
-import org.jooq.Select;
 import org.jooq.Stringly;
 import org.jooq.Table;
 import org.jooq.TableField;
+import org.jooq.TableLike;
 import org.jooq.TableOptions;
 import org.jooq.UniqueKey;
 import org.jooq.impl.DSL;
+import org.jooq.impl.Internal;
+import org.jooq.impl.LazySchema;
 import org.jooq.impl.SQLDataType;
 import org.jooq.impl.TableImpl;
 
 import ro.prospero.aidir.jooq.generated.Keys;
 import ro.prospero.aidir.jooq.generated.Public;
 import ro.prospero.aidir.jooq.generated.tables.Deal.DealPath;
+import ro.prospero.aidir.jooq.generated.tables.ToolPromotion.ToolPromotionPath;
 import ro.prospero.aidir.jooq.generated.tables.ToolSubmission.ToolSubmissionPath;
 import ro.prospero.aidir.jooq.generated.tables.ToolSubmissionCategory.ToolSubmissionCategoryPath;
 import ro.prospero.aidir.jooq.generated.tables.records.CategoryRecord;
@@ -71,7 +74,7 @@ public class Category extends TableImpl<CategoryRecord> {
     }
 
     private Category(Name alias, Table<CategoryRecord> aliased, Field<?>[] parameters, Condition where) {
-        super(alias, null, aliased, parameters, DSL.comment(""), TableOptions.table(), where);
+        super(alias, aliased == null ? new LazySchema(DSL.name("public"), DSL.comment(""), () -> Public.PUBLIC) : null, aliased, parameters, DSL.comment(""), TableOptions.table(), where);
     }
 
     /**
@@ -124,7 +127,7 @@ public class Category extends TableImpl<CategoryRecord> {
 
         @Override
         public CategoryPath as(Table<?> alias) {
-            return new CategoryPath(alias.getQualifiedName(), this);
+            return new CategoryPath(alias.getUnqualifiedName(), this);
         }
     }
 
@@ -148,6 +151,19 @@ public class Category extends TableImpl<CategoryRecord> {
             _deal = new DealPath(this, null, Keys.DEAL__DEAL_CATEGORY_FKEY.getInverseKey());
 
         return _deal;
+    }
+
+    private transient ToolPromotionPath _toolPromotion;
+
+    /**
+     * Get the implicit to-many join path to the
+     * <code>public.tool_promotion</code> table
+     */
+    public ToolPromotionPath toolPromotion() {
+        if (_toolPromotion == null)
+            _toolPromotion = new ToolPromotionPath(this, null, Keys.TOOL_PROMOTION__TOOL_PROMOTION_CATEGORY_FKEY.getInverseKey());
+
+        return _toolPromotion;
     }
 
     private transient ToolSubmissionCategoryPath _toolSubmissionCategory;
@@ -183,7 +199,7 @@ public class Category extends TableImpl<CategoryRecord> {
 
     @Override
     public Category as(Table<?> alias) {
-        return new Category(alias.getQualifiedName(), this);
+        return new Category(alias.getUnqualifiedName(), this);
     }
 
     /**
@@ -215,7 +231,7 @@ public class Category extends TableImpl<CategoryRecord> {
      */
     @Override
     public Category where(Condition condition) {
-        return new Category(getQualifiedName(), aliased() ? this : null, null, condition);
+        return new Category(getQualifiedName(), aliased() ? this : null, null, Internal.condition(this, condition));
     }
 
     /**
@@ -282,7 +298,7 @@ public class Category extends TableImpl<CategoryRecord> {
      * Create an inline derived table from this table
      */
     @Override
-    public Category whereExists(Select<?> select) {
+    public Category whereExists(TableLike<?> select) {
         return where(DSL.exists(select));
     }
 
@@ -290,7 +306,7 @@ public class Category extends TableImpl<CategoryRecord> {
      * Create an inline derived table from this table
      */
     @Override
-    public Category whereNotExists(Select<?> select) {
+    public Category whereNotExists(TableLike<?> select) {
         return where(DSL.notExists(select));
     }
 }

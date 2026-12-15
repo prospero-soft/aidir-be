@@ -149,6 +149,6 @@ public class AddonRecord extends UpdatableRecordImpl<AddonRecord> {
         setBilling(billing);
         setDefaultDurationDays(defaultDurationDays);
         setAvailable(available);
-        resetChangedOnNotNull();
+        resetTouchedOnNotNull();
     }
 }

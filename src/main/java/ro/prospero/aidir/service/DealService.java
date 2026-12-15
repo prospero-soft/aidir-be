@@ -14,6 +14,7 @@ import ro.prospero.aidir.data.DealSummaryDTO;
 import ro.prospero.aidir.data.DealSummaryDTO.PlacementSchedule;
 import ro.prospero.aidir.data.Placement;
 import ro.prospero.aidir.exception.ApiPayloadValidationException;
+import ro.prospero.aidir.exception.SlotUnavailableException;
 import ro.prospero.aidir.jooq.generated.tables.records.DealRecord;
 
 import java.time.LocalDate;
@@ -56,11 +57,14 @@ public class DealService {
     private final DSLContext dslContext;
     private final DealRows dealRows;
     private final FileStorageService fileStorageService;
+    private final DealSlotHoldService dealSlotHolds;
 
-    public DealService(DSLContext dslContext, DealRows dealRows, FileStorageService fileStorageService) {
+    public DealService(DSLContext dslContext, DealRows dealRows, FileStorageService fileStorageService,
+                       DealSlotHoldService dealSlotHolds) {
         this.dslContext = dslContext;
         this.dealRows = dealRows;
         this.fileStorageService = fileStorageService;
+        this.dealSlotHolds = dealSlotHolds;
     }
 
     public List<DealSummaryDTO> list(long accountId) {
@@ -165,10 +169,14 @@ public class DealService {
     }
 
     /**
-     * Sends the deal to review once it is complete. What is checked is the deal as saved, not anything the
-     * request carries: the form saves before it submits.
+     * Sends the deal to review once it is complete, booking its limited placements for good: a pending deal
+     * keeps its dates while it waits, and loses them only if it is rejected. What is checked is the deal as
+     * saved, not anything the request carries: the form saves before it submits.
+     *
+     * @param holdId the submitting form's hold, released once the deal is booked so that nothing it held
+     *               for placements the deal no longer has lingers; null when there is none
      */
-    public DealDTO submit(long accountId, long dealId) {
+    public DealDTO submit(long accountId, long dealId, UUID holdId) {
         dslContext.transaction(cfg -> {
             DSLContext tx = DSL.using(cfg);
             requireEditable(lockOwned(tx, accountId, dealId));
@@ -185,6 +193,11 @@ public class DealService {
             }
 
             OffsetDateTime now = OffsetDateTime.now();
+            List<String> unavailable = dealSlotHolds.bookForSubmit(tx, accountId, deal, now);
+            if (!unavailable.isEmpty()) {
+                throw new SlotUnavailableException(unavailable);
+            }
+
             tx.update(DEAL)
               .set(DEAL.STATUS, DealStatus.PENDING.wire())
               .set(DEAL.SUBMITTED_AT, now)
@@ -193,6 +206,9 @@ public class DealService {
               .where(DEAL.ID.eq(dealId))
               .execute();
         });
+        if (holdId != null) {
+            dealSlotHolds.deleteHold(accountId, holdId);
+        }
         return get(accountId, dealId);
     }
 
@@ -201,7 +217,7 @@ public class DealService {
             DSLContext tx = DSL.using(cfg);
             requireEditable(lockOwned(tx, accountId, dealId));
             String path = dealRows.logoPath(tx, dealId);
-            // The placements go with it: deal_placement cascades.
+            // The placements go with it: deal_placement cascades, and on to any bookings.
             tx.deleteFrom(DEAL).where(DEAL.ID.eq(dealId)).execute();
             return path;
         });

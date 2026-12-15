@@ -22,13 +22,15 @@ import org.jooq.QueryPart;
 import org.jooq.Record;
 import org.jooq.SQL;
 import org.jooq.Schema;
-import org.jooq.Select;
 import org.jooq.Stringly;
 import org.jooq.Table;
 import org.jooq.TableField;
+import org.jooq.TableLike;
 import org.jooq.TableOptions;
 import org.jooq.UniqueKey;
 import org.jooq.impl.DSL;
+import org.jooq.impl.Internal;
+import org.jooq.impl.LazySchema;
 import org.jooq.impl.SQLDataType;
 import org.jooq.impl.TableImpl;
 
@@ -67,7 +69,7 @@ public class Deal extends TableImpl<DealRecord> {
     /**
      * The column <code>public.deal.id</code>.
      */
-    public final TableField<DealRecord, Long> ID = createField(DSL.name("id"), SQLDataType.BIGINT.nullable(false).identity(true), this, "");
+    public final TableField<DealRecord, Long> ID = createField(DSL.name("id"), SQLDataType.BIGINT.nullable(false).generatedByDefaultAsIdentity(), this, "");
 
     /**
      * The column <code>public.deal.account_id</code>.
@@ -159,7 +161,7 @@ public class Deal extends TableImpl<DealRecord> {
     }
 
     private Deal(Name alias, Table<DealRecord> aliased, Field<?>[] parameters, Condition where) {
-        super(alias, null, aliased, parameters, DSL.comment(""), TableOptions.table(), where);
+        super(alias, aliased == null ? new LazySchema(DSL.name("public"), DSL.comment(""), () -> Public.PUBLIC) : null, aliased, parameters, DSL.comment(""), TableOptions.table(), where);
     }
 
     /**
@@ -212,7 +214,7 @@ public class Deal extends TableImpl<DealRecord> {
 
         @Override
         public DealPath as(Table<?> alias) {
-            return new DealPath(alias.getQualifiedName(), this);
+            return new DealPath(alias.getUnqualifiedName(), this);
         }
     }
 
@@ -310,7 +312,7 @@ public class Deal extends TableImpl<DealRecord> {
 
     @Override
     public Deal as(Table<?> alias) {
-        return new Deal(alias.getQualifiedName(), this);
+        return new Deal(alias.getUnqualifiedName(), this);
     }
 
     /**
@@ -342,7 +344,7 @@ public class Deal extends TableImpl<DealRecord> {
      */
     @Override
     public Deal where(Condition condition) {
-        return new Deal(getQualifiedName(), aliased() ? this : null, null, condition);
+        return new Deal(getQualifiedName(), aliased() ? this : null, null, Internal.condition(this, condition));
     }
 
     /**
@@ -409,7 +411,7 @@ public class Deal extends TableImpl<DealRecord> {
      * Create an inline derived table from this table
      */
     @Override
-    public Deal whereExists(Select<?> select) {
+    public Deal whereExists(TableLike<?> select) {
         return where(DSL.exists(select));
     }
 
@@ -417,7 +419,7 @@ public class Deal extends TableImpl<DealRecord> {
      * Create an inline derived table from this table
      */
     @Override
-    public Deal whereNotExists(Select<?> select) {
+    public Deal whereNotExists(TableLike<?> select) {
         return where(DSL.notExists(select));
     }
 }

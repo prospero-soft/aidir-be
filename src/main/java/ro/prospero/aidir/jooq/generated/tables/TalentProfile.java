@@ -20,13 +20,15 @@ import org.jooq.QueryPart;
 import org.jooq.Record;
 import org.jooq.SQL;
 import org.jooq.Schema;
-import org.jooq.Select;
 import org.jooq.Stringly;
 import org.jooq.Table;
 import org.jooq.TableField;
+import org.jooq.TableLike;
 import org.jooq.TableOptions;
 import org.jooq.UniqueKey;
 import org.jooq.impl.DSL;
+import org.jooq.impl.Internal;
+import org.jooq.impl.LazySchema;
 import org.jooq.impl.SQLDataType;
 import org.jooq.impl.TableImpl;
 
@@ -147,7 +149,7 @@ public class TalentProfile extends TableImpl<TalentProfileRecord> {
     }
 
     private TalentProfile(Name alias, Table<TalentProfileRecord> aliased, Field<?>[] parameters, Condition where) {
-        super(alias, null, aliased, parameters, DSL.comment(""), TableOptions.table(), where);
+        super(alias, aliased == null ? new LazySchema(DSL.name("public"), DSL.comment(""), () -> Public.PUBLIC) : null, aliased, parameters, DSL.comment(""), TableOptions.table(), where);
     }
 
     /**
@@ -200,7 +202,7 @@ public class TalentProfile extends TableImpl<TalentProfileRecord> {
 
         @Override
         public TalentProfilePath as(Table<?> alias) {
-            return new TalentProfilePath(alias.getQualifiedName(), this);
+            return new TalentProfilePath(alias.getUnqualifiedName(), this);
         }
     }
 
@@ -362,7 +364,7 @@ public class TalentProfile extends TableImpl<TalentProfileRecord> {
 
     @Override
     public TalentProfile as(Table<?> alias) {
-        return new TalentProfile(alias.getQualifiedName(), this);
+        return new TalentProfile(alias.getUnqualifiedName(), this);
     }
 
     /**
@@ -394,7 +396,7 @@ public class TalentProfile extends TableImpl<TalentProfileRecord> {
      */
     @Override
     public TalentProfile where(Condition condition) {
-        return new TalentProfile(getQualifiedName(), aliased() ? this : null, null, condition);
+        return new TalentProfile(getQualifiedName(), aliased() ? this : null, null, Internal.condition(this, condition));
     }
 
     /**
@@ -461,7 +463,7 @@ public class TalentProfile extends TableImpl<TalentProfileRecord> {
      * Create an inline derived table from this table
      */
     @Override
-    public TalentProfile whereExists(Select<?> select) {
+    public TalentProfile whereExists(TableLike<?> select) {
         return where(DSL.exists(select));
     }
 
@@ -469,7 +471,7 @@ public class TalentProfile extends TableImpl<TalentProfileRecord> {
      * Create an inline derived table from this table
      */
     @Override
-    public TalentProfile whereNotExists(Select<?> select) {
+    public TalentProfile whereNotExists(TableLike<?> select) {
         return where(DSL.notExists(select));
     }
 }

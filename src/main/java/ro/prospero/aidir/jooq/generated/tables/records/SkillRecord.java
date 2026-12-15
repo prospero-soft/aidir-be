@@ -59,6 +59,6 @@ public class SkillRecord extends UpdatableRecordImpl<SkillRecord> {
         super(Skill.SKILL);
 
         setName(name);
-        resetChangedOnNotNull();
+        resetTouchedOnNotNull();
     }
 }

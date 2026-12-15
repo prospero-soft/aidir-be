@@ -452,6 +452,6 @@ public class ToolSubmissionRecord extends UpdatableRecordImpl<ToolSubmissionReco
         setApprovedAt(approvedAt);
         setApproved(approved);
         setPublished(published);
-        resetChangedOnNotNull();
+        resetTouchedOnNotNull();
     }
 }

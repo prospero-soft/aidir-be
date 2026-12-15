@@ -24,14 +24,15 @@ import org.jooq.QueryPart;
 import org.jooq.Record;
 import org.jooq.SQL;
 import org.jooq.Schema;
-import org.jooq.Select;
 import org.jooq.Stringly;
 import org.jooq.Table;
 import org.jooq.TableField;
+import org.jooq.TableLike;
 import org.jooq.TableOptions;
 import org.jooq.UniqueKey;
 import org.jooq.impl.DSL;
 import org.jooq.impl.Internal;
+import org.jooq.impl.LazySchema;
 import org.jooq.impl.SQLDataType;
 import org.jooq.impl.TableImpl;
 
@@ -72,7 +73,7 @@ public class SubmittedArticle extends TableImpl<SubmittedArticleRecord> {
     /**
      * The column <code>public.submitted_article.id</code>.
      */
-    public final TableField<SubmittedArticleRecord, Long> ID = createField(DSL.name("id"), SQLDataType.BIGINT.nullable(false).identity(true), this, "");
+    public final TableField<SubmittedArticleRecord, Long> ID = createField(DSL.name("id"), SQLDataType.BIGINT.nullable(false).generatedByDefaultAsIdentity(), this, "");
 
     /**
      * The column <code>public.submitted_article.account_id</code>.
@@ -164,7 +165,7 @@ public class SubmittedArticle extends TableImpl<SubmittedArticleRecord> {
     }
 
     private SubmittedArticle(Name alias, Table<SubmittedArticleRecord> aliased, Field<?>[] parameters, Condition where) {
-        super(alias, null, aliased, parameters, DSL.comment(""), TableOptions.table(), where);
+        super(alias, aliased == null ? new LazySchema(DSL.name("public"), DSL.comment(""), () -> Public.PUBLIC) : null, aliased, parameters, DSL.comment(""), TableOptions.table(), where);
     }
 
     /**
@@ -217,7 +218,7 @@ public class SubmittedArticle extends TableImpl<SubmittedArticleRecord> {
 
         @Override
         public SubmittedArticlePath as(Table<?> alias) {
-            return new SubmittedArticlePath(alias.getQualifiedName(), this);
+            return new SubmittedArticlePath(alias.getUnqualifiedName(), this);
         }
     }
 
@@ -351,7 +352,7 @@ public class SubmittedArticle extends TableImpl<SubmittedArticleRecord> {
 
     @Override
     public SubmittedArticle as(Table<?> alias) {
-        return new SubmittedArticle(alias.getQualifiedName(), this);
+        return new SubmittedArticle(alias.getUnqualifiedName(), this);
     }
 
     /**
@@ -383,7 +384,7 @@ public class SubmittedArticle extends TableImpl<SubmittedArticleRecord> {
      */
     @Override
     public SubmittedArticle where(Condition condition) {
-        return new SubmittedArticle(getQualifiedName(), aliased() ? this : null, null, condition);
+        return new SubmittedArticle(getQualifiedName(), aliased() ? this : null, null, Internal.condition(this, condition));
     }
 
     /**
@@ -450,7 +451,7 @@ public class SubmittedArticle extends TableImpl<SubmittedArticleRecord> {
      * Create an inline derived table from this table
      */
     @Override
-    public SubmittedArticle whereExists(Select<?> select) {
+    public SubmittedArticle whereExists(TableLike<?> select) {
         return where(DSL.exists(select));
     }
 
@@ -458,7 +459,7 @@ public class SubmittedArticle extends TableImpl<SubmittedArticleRecord> {
      * Create an inline derived table from this table
      */
     @Override
-    public SubmittedArticle whereNotExists(Select<?> select) {
+    public SubmittedArticle whereNotExists(TableLike<?> select) {
         return where(DSL.notExists(select));
     }
 }

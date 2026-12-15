@@ -21,13 +21,15 @@ import org.jooq.QueryPart;
 import org.jooq.Record;
 import org.jooq.SQL;
 import org.jooq.Schema;
-import org.jooq.Select;
 import org.jooq.Stringly;
 import org.jooq.Table;
 import org.jooq.TableField;
+import org.jooq.TableLike;
 import org.jooq.TableOptions;
 import org.jooq.UniqueKey;
 import org.jooq.impl.DSL;
+import org.jooq.impl.Internal;
+import org.jooq.impl.LazySchema;
 import org.jooq.impl.SQLDataType;
 import org.jooq.impl.TableImpl;
 
@@ -40,12 +42,15 @@ import ro.prospero.aidir.jooq.generated.tables.ArticleBriefDraft.ArticleBriefDra
 import ro.prospero.aidir.jooq.generated.tables.CompanyInformation.CompanyInformationPath;
 import ro.prospero.aidir.jooq.generated.tables.Deal.DealPath;
 import ro.prospero.aidir.jooq.generated.tables.FeatureGrant.FeatureGrantPath;
+import ro.prospero.aidir.jooq.generated.tables.PromoBooking.PromoBookingPath;
+import ro.prospero.aidir.jooq.generated.tables.PromoHold.PromoHoldPath;
 import ro.prospero.aidir.jooq.generated.tables.PublishedArticle.PublishedArticlePath;
 import ro.prospero.aidir.jooq.generated.tables.Role.RolePath;
 import ro.prospero.aidir.jooq.generated.tables.SubmittedArticle.SubmittedArticlePath;
 import ro.prospero.aidir.jooq.generated.tables.Subscription.SubscriptionPath;
 import ro.prospero.aidir.jooq.generated.tables.TalentProfile.TalentProfilePath;
 import ro.prospero.aidir.jooq.generated.tables.Tool.ToolPath;
+import ro.prospero.aidir.jooq.generated.tables.ToolPromotion.ToolPromotionPath;
 import ro.prospero.aidir.jooq.generated.tables.ToolSubmission.ToolSubmissionPath;
 import ro.prospero.aidir.jooq.generated.tables.records.AccountRecord;
 
@@ -74,7 +79,7 @@ public class Account extends TableImpl<AccountRecord> {
     /**
      * The column <code>public.account.id</code>.
      */
-    public final TableField<AccountRecord, Long> ID = createField(DSL.name("id"), SQLDataType.BIGINT.nullable(false).identity(true), this, "");
+    public final TableField<AccountRecord, Long> ID = createField(DSL.name("id"), SQLDataType.BIGINT.nullable(false).generatedByDefaultAsIdentity(), this, "");
 
     /**
      * The column <code>public.account.email</code>.
@@ -111,7 +116,7 @@ public class Account extends TableImpl<AccountRecord> {
     }
 
     private Account(Name alias, Table<AccountRecord> aliased, Field<?>[] parameters, Condition where) {
-        super(alias, null, aliased, parameters, DSL.comment(""), TableOptions.table(), where);
+        super(alias, aliased == null ? new LazySchema(DSL.name("public"), DSL.comment(""), () -> Public.PUBLIC) : null, aliased, parameters, DSL.comment(""), TableOptions.table(), where);
     }
 
     /**
@@ -164,7 +169,7 @@ public class Account extends TableImpl<AccountRecord> {
 
         @Override
         public AccountPath as(Table<?> alias) {
-            return new AccountPath(alias.getQualifiedName(), this);
+            return new AccountPath(alias.getUnqualifiedName(), this);
         }
     }
 
@@ -310,6 +315,32 @@ public class Account extends TableImpl<AccountRecord> {
         return _featureGrant;
     }
 
+    private transient PromoBookingPath _promoBooking;
+
+    /**
+     * Get the implicit to-many join path to the
+     * <code>public.promo_booking</code> table
+     */
+    public PromoBookingPath promoBooking() {
+        if (_promoBooking == null)
+            _promoBooking = new PromoBookingPath(this, null, Keys.PROMO_BOOKING__PROMO_BOOKING_ACCOUNT_ID_FKEY.getInverseKey());
+
+        return _promoBooking;
+    }
+
+    private transient PromoHoldPath _promoHold;
+
+    /**
+     * Get the implicit to-many join path to the <code>public.promo_hold</code>
+     * table
+     */
+    public PromoHoldPath promoHold() {
+        if (_promoHold == null)
+            _promoHold = new PromoHoldPath(this, null, Keys.PROMO_HOLD__PROMO_HOLD_ACCOUNT_ID_FKEY.getInverseKey());
+
+        return _promoHold;
+    }
+
     private transient PublishedArticlePath _publishedArticle;
 
     /**
@@ -374,6 +405,19 @@ public class Account extends TableImpl<AccountRecord> {
         return _tool;
     }
 
+    private transient ToolPromotionPath _toolPromotion;
+
+    /**
+     * Get the implicit to-many join path to the
+     * <code>public.tool_promotion</code> table
+     */
+    public ToolPromotionPath toolPromotion() {
+        if (_toolPromotion == null)
+            _toolPromotion = new ToolPromotionPath(this, null, Keys.TOOL_PROMOTION__TOOL_PROMOTION_ACCOUNT_ID_FKEY.getInverseKey());
+
+        return _toolPromotion;
+    }
+
     private transient ToolSubmissionPath _toolSubmission;
 
     /**
@@ -399,7 +443,7 @@ public class Account extends TableImpl<AccountRecord> {
 
     @Override
     public Account as(Table<?> alias) {
-        return new Account(alias.getQualifiedName(), this);
+        return new Account(alias.getUnqualifiedName(), this);
     }
 
     /**
@@ -431,7 +475,7 @@ public class Account extends TableImpl<AccountRecord> {
      */
     @Override
     public Account where(Condition condition) {
-        return new Account(getQualifiedName(), aliased() ? this : null, null, condition);
+        return new Account(getQualifiedName(), aliased() ? this : null, null, Internal.condition(this, condition));
     }
 
     /**
@@ -498,7 +542,7 @@ public class Account extends TableImpl<AccountRecord> {
      * Create an inline derived table from this table
      */
     @Override
-    public Account whereExists(Select<?> select) {
+    public Account whereExists(TableLike<?> select) {
         return where(DSL.exists(select));
     }
 
@@ -506,7 +550,7 @@ public class Account extends TableImpl<AccountRecord> {
      * Create an inline derived table from this table
      */
     @Override
-    public Account whereNotExists(Select<?> select) {
+    public Account whereNotExists(TableLike<?> select) {
         return where(DSL.notExists(select));
     }
 }

@@ -94,6 +94,6 @@ public class TalentLanguageRecord extends TableRecordImpl<TalentLanguageRecord> 
         setLanguage(language);
         setProficiency(proficiency);
         setDisplayOrder(displayOrder);
-        resetChangedOnNotNull();
+        resetTouchedOnNotNull();
     }
 }

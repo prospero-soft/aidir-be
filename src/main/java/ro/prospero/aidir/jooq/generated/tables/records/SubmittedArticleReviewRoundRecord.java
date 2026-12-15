@@ -127,6 +127,6 @@ public class SubmittedArticleReviewRoundRecord extends UpdatableRecordImpl<Submi
         setNotes(notes);
         setRequestedAt(requestedAt);
         setResubmittedAt(resubmittedAt);
-        resetChangedOnNotNull();
+        resetTouchedOnNotNull();
     }
 }

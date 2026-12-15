@@ -22,13 +22,15 @@ import org.jooq.QueryPart;
 import org.jooq.Record;
 import org.jooq.SQL;
 import org.jooq.Schema;
-import org.jooq.Select;
 import org.jooq.Stringly;
 import org.jooq.Table;
 import org.jooq.TableField;
+import org.jooq.TableLike;
 import org.jooq.TableOptions;
 import org.jooq.UniqueKey;
 import org.jooq.impl.DSL;
+import org.jooq.impl.Internal;
+import org.jooq.impl.LazySchema;
 import org.jooq.impl.SQLDataType;
 import org.jooq.impl.TableImpl;
 
@@ -65,7 +67,7 @@ public class AccountAddon extends TableImpl<AccountAddonRecord> {
     /**
      * The column <code>public.account_addon.id</code>.
      */
-    public final TableField<AccountAddonRecord, Long> ID = createField(DSL.name("id"), SQLDataType.BIGINT.nullable(false).identity(true), this, "");
+    public final TableField<AccountAddonRecord, Long> ID = createField(DSL.name("id"), SQLDataType.BIGINT.nullable(false).generatedByDefaultAsIdentity(), this, "");
 
     /**
      * The column <code>public.account_addon.account_id</code>.
@@ -107,7 +109,7 @@ public class AccountAddon extends TableImpl<AccountAddonRecord> {
     }
 
     private AccountAddon(Name alias, Table<AccountAddonRecord> aliased, Field<?>[] parameters, Condition where) {
-        super(alias, null, aliased, parameters, DSL.comment(""), TableOptions.table(), where);
+        super(alias, aliased == null ? new LazySchema(DSL.name("public"), DSL.comment(""), () -> Public.PUBLIC) : null, aliased, parameters, DSL.comment(""), TableOptions.table(), where);
     }
 
     /**
@@ -160,7 +162,7 @@ public class AccountAddon extends TableImpl<AccountAddonRecord> {
 
         @Override
         public AccountAddonPath as(Table<?> alias) {
-            return new AccountAddonPath(alias.getQualifiedName(), this);
+            return new AccountAddonPath(alias.getUnqualifiedName(), this);
         }
     }
 
@@ -238,7 +240,7 @@ public class AccountAddon extends TableImpl<AccountAddonRecord> {
 
     @Override
     public AccountAddon as(Table<?> alias) {
-        return new AccountAddon(alias.getQualifiedName(), this);
+        return new AccountAddon(alias.getUnqualifiedName(), this);
     }
 
     /**
@@ -270,7 +272,7 @@ public class AccountAddon extends TableImpl<AccountAddonRecord> {
      */
     @Override
     public AccountAddon where(Condition condition) {
-        return new AccountAddon(getQualifiedName(), aliased() ? this : null, null, condition);
+        return new AccountAddon(getQualifiedName(), aliased() ? this : null, null, Internal.condition(this, condition));
     }
 
     /**
@@ -337,7 +339,7 @@ public class AccountAddon extends TableImpl<AccountAddonRecord> {
      * Create an inline derived table from this table
      */
     @Override
-    public AccountAddon whereExists(Select<?> select) {
+    public AccountAddon whereExists(TableLike<?> select) {
         return where(DSL.exists(select));
     }
 
@@ -345,7 +347,7 @@ public class AccountAddon extends TableImpl<AccountAddonRecord> {
      * Create an inline derived table from this table
      */
     @Override
-    public AccountAddon whereNotExists(Select<?> select) {
+    public AccountAddon whereNotExists(TableLike<?> select) {
         return where(DSL.notExists(select));
     }
 }

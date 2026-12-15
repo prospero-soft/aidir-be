@@ -79,6 +79,6 @@ public class DataPermissionRecord extends TableRecordImpl<DataPermissionRecord> 
         setPermissionName(permissionName);
         setDataKey(dataKey);
         setScope(scope);
-        resetChangedOnNotNull();
+        resetTouchedOnNotNull();
     }
 }

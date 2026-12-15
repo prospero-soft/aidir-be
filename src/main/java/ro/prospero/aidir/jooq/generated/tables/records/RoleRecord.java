@@ -89,6 +89,6 @@ public class RoleRecord extends UpdatableRecordImpl<RoleRecord> {
         setId(id);
         setName(name);
         setDescription(description);
-        resetChangedOnNotNull();
+        resetTouchedOnNotNull();
     }
 }

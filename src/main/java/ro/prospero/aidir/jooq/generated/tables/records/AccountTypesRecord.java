@@ -49,6 +49,6 @@ public class AccountTypesRecord extends TableRecordImpl<AccountTypesRecord> {
         super(AccountTypes.ACCOUNT_TYPES);
 
         setName(name);
-        resetChangedOnNotNull();
+        resetTouchedOnNotNull();
     }
 }

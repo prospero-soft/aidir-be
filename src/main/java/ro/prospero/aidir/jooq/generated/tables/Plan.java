@@ -20,13 +20,15 @@ import org.jooq.QueryPart;
 import org.jooq.Record;
 import org.jooq.SQL;
 import org.jooq.Schema;
-import org.jooq.Select;
 import org.jooq.Stringly;
 import org.jooq.Table;
 import org.jooq.TableField;
+import org.jooq.TableLike;
 import org.jooq.TableOptions;
 import org.jooq.UniqueKey;
 import org.jooq.impl.DSL;
+import org.jooq.impl.Internal;
+import org.jooq.impl.LazySchema;
 import org.jooq.impl.SQLDataType;
 import org.jooq.impl.TableImpl;
 
@@ -66,7 +68,7 @@ public class Plan extends TableImpl<PlanRecord> {
     /**
      * The column <code>public.plan.id</code>.
      */
-    public final TableField<PlanRecord, Long> ID = createField(DSL.name("id"), SQLDataType.BIGINT.nullable(false).identity(true), this, "");
+    public final TableField<PlanRecord, Long> ID = createField(DSL.name("id"), SQLDataType.BIGINT.nullable(false).generatedByDefaultAsIdentity(), this, "");
 
     /**
      * The column <code>public.plan.account_type</code>.
@@ -98,7 +100,7 @@ public class Plan extends TableImpl<PlanRecord> {
     }
 
     private Plan(Name alias, Table<PlanRecord> aliased, Field<?>[] parameters, Condition where) {
-        super(alias, null, aliased, parameters, DSL.comment(""), TableOptions.table(), where);
+        super(alias, aliased == null ? new LazySchema(DSL.name("public"), DSL.comment(""), () -> Public.PUBLIC) : null, aliased, parameters, DSL.comment(""), TableOptions.table(), where);
     }
 
     /**
@@ -151,7 +153,7 @@ public class Plan extends TableImpl<PlanRecord> {
 
         @Override
         public PlanPath as(Table<?> alias) {
-            return new PlanPath(alias.getQualifiedName(), this);
+            return new PlanPath(alias.getUnqualifiedName(), this);
         }
     }
 
@@ -273,7 +275,7 @@ public class Plan extends TableImpl<PlanRecord> {
 
     @Override
     public Plan as(Table<?> alias) {
-        return new Plan(alias.getQualifiedName(), this);
+        return new Plan(alias.getUnqualifiedName(), this);
     }
 
     /**
@@ -305,7 +307,7 @@ public class Plan extends TableImpl<PlanRecord> {
      */
     @Override
     public Plan where(Condition condition) {
-        return new Plan(getQualifiedName(), aliased() ? this : null, null, condition);
+        return new Plan(getQualifiedName(), aliased() ? this : null, null, Internal.condition(this, condition));
     }
 
     /**
@@ -372,7 +374,7 @@ public class Plan extends TableImpl<PlanRecord> {
      * Create an inline derived table from this table
      */
     @Override
-    public Plan whereExists(Select<?> select) {
+    public Plan whereExists(TableLike<?> select) {
         return where(DSL.exists(select));
     }
 
@@ -380,7 +382,7 @@ public class Plan extends TableImpl<PlanRecord> {
      * Create an inline derived table from this table
      */
     @Override
-    public Plan whereNotExists(Select<?> select) {
+    public Plan whereNotExists(TableLike<?> select) {
         return where(DSL.notExists(select));
     }
 }

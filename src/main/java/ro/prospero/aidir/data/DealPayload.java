@@ -60,9 +60,13 @@ public record DealPayload(@NotNull List<Placement> placements,
      * A start date in the past is refused even on a draft. A saved draft's date can still fall behind the
      * calendar; it is then refused on the next save and by {@link ro.prospero.aidir.service.DealSubmissionRules}
      * on submit, until the vendor picks a new one.
+     *
+     * <p>{@code shares} is how much of one position of the placement's slot is bought, counted in the slot's
+     * shares of a position; null is the whole position. Whether it fits the slot is checked when the placement is held or booked.
      */
     public record Schedule(@Min(1) @Max(366) Integer durationDays,
-                           @FutureOrPresent(message = PAST_START) LocalDate startDate) {
+                           @FutureOrPresent(message = PAST_START) LocalDate startDate,
+                           @Min(1) Integer shares) {
     }
 
     /** The text only the banner has of its own. */

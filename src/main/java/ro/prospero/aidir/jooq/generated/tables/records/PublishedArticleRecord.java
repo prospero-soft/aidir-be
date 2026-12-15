@@ -287,6 +287,6 @@ public class PublishedArticleRecord extends UpdatableRecordImpl<PublishedArticle
         setFollowLinksUntil(followLinksUntil);
         setPublishedAt(publishedAt);
         setCreatedAt(createdAt);
-        resetChangedOnNotNull();
+        resetTouchedOnNotNull();
     }
 }

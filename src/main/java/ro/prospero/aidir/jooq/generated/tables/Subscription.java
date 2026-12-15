@@ -23,14 +23,15 @@ import org.jooq.QueryPart;
 import org.jooq.Record;
 import org.jooq.SQL;
 import org.jooq.Schema;
-import org.jooq.Select;
 import org.jooq.Stringly;
 import org.jooq.Table;
 import org.jooq.TableField;
+import org.jooq.TableLike;
 import org.jooq.TableOptions;
 import org.jooq.UniqueKey;
 import org.jooq.impl.DSL;
 import org.jooq.impl.Internal;
+import org.jooq.impl.LazySchema;
 import org.jooq.impl.SQLDataType;
 import org.jooq.impl.TableImpl;
 
@@ -70,7 +71,7 @@ public class Subscription extends TableImpl<SubscriptionRecord> {
     /**
      * The column <code>public.subscription.id</code>.
      */
-    public final TableField<SubscriptionRecord, Long> ID = createField(DSL.name("id"), SQLDataType.BIGINT.nullable(false).identity(true), this, "");
+    public final TableField<SubscriptionRecord, Long> ID = createField(DSL.name("id"), SQLDataType.BIGINT.nullable(false).generatedByDefaultAsIdentity(), this, "");
 
     /**
      * The column <code>public.subscription.account_id</code>.
@@ -132,7 +133,7 @@ public class Subscription extends TableImpl<SubscriptionRecord> {
     }
 
     private Subscription(Name alias, Table<SubscriptionRecord> aliased, Field<?>[] parameters, Condition where) {
-        super(alias, null, aliased, parameters, DSL.comment(""), TableOptions.table(), where);
+        super(alias, aliased == null ? new LazySchema(DSL.name("public"), DSL.comment(""), () -> Public.PUBLIC) : null, aliased, parameters, DSL.comment(""), TableOptions.table(), where);
     }
 
     /**
@@ -185,7 +186,7 @@ public class Subscription extends TableImpl<SubscriptionRecord> {
 
         @Override
         public SubscriptionPath as(Table<?> alias) {
-            return new SubscriptionPath(alias.getQualifiedName(), this);
+            return new SubscriptionPath(alias.getUnqualifiedName(), this);
         }
     }
 
@@ -309,7 +310,7 @@ public class Subscription extends TableImpl<SubscriptionRecord> {
 
     @Override
     public Subscription as(Table<?> alias) {
-        return new Subscription(alias.getQualifiedName(), this);
+        return new Subscription(alias.getUnqualifiedName(), this);
     }
 
     /**
@@ -341,7 +342,7 @@ public class Subscription extends TableImpl<SubscriptionRecord> {
      */
     @Override
     public Subscription where(Condition condition) {
-        return new Subscription(getQualifiedName(), aliased() ? this : null, null, condition);
+        return new Subscription(getQualifiedName(), aliased() ? this : null, null, Internal.condition(this, condition));
     }
 
     /**
@@ -408,7 +409,7 @@ public class Subscription extends TableImpl<SubscriptionRecord> {
      * Create an inline derived table from this table
      */
     @Override
-    public Subscription whereExists(Select<?> select) {
+    public Subscription whereExists(TableLike<?> select) {
         return where(DSL.exists(select));
     }
 
@@ -416,7 +417,7 @@ public class Subscription extends TableImpl<SubscriptionRecord> {
      * Create an inline derived table from this table
      */
     @Override
-    public Subscription whereNotExists(Select<?> select) {
+    public Subscription whereNotExists(TableLike<?> select) {
         return where(DSL.notExists(select));
     }
 }

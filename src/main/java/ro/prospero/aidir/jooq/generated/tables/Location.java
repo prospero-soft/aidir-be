@@ -17,13 +17,15 @@ import org.jooq.QueryPart;
 import org.jooq.Record;
 import org.jooq.SQL;
 import org.jooq.Schema;
-import org.jooq.Select;
 import org.jooq.Stringly;
 import org.jooq.Table;
 import org.jooq.TableField;
+import org.jooq.TableLike;
 import org.jooq.TableOptions;
 import org.jooq.UniqueKey;
 import org.jooq.impl.DSL;
+import org.jooq.impl.Internal;
+import org.jooq.impl.LazySchema;
 import org.jooq.impl.SQLDataType;
 import org.jooq.impl.TableImpl;
 
@@ -66,7 +68,7 @@ public class Location extends TableImpl<LocationRecord> {
     }
 
     private Location(Name alias, Table<LocationRecord> aliased, Field<?>[] parameters, Condition where) {
-        super(alias, null, aliased, parameters, DSL.comment(""), TableOptions.table(), where);
+        super(alias, aliased == null ? new LazySchema(DSL.name("public"), DSL.comment(""), () -> Public.PUBLIC) : null, aliased, parameters, DSL.comment(""), TableOptions.table(), where);
     }
 
     /**
@@ -119,7 +121,7 @@ public class Location extends TableImpl<LocationRecord> {
 
         @Override
         public LocationPath as(Table<?> alias) {
-            return new LocationPath(alias.getQualifiedName(), this);
+            return new LocationPath(alias.getUnqualifiedName(), this);
         }
     }
 
@@ -184,7 +186,7 @@ public class Location extends TableImpl<LocationRecord> {
 
     @Override
     public Location as(Table<?> alias) {
-        return new Location(alias.getQualifiedName(), this);
+        return new Location(alias.getUnqualifiedName(), this);
     }
 
     /**
@@ -216,7 +218,7 @@ public class Location extends TableImpl<LocationRecord> {
      */
     @Override
     public Location where(Condition condition) {
-        return new Location(getQualifiedName(), aliased() ? this : null, null, condition);
+        return new Location(getQualifiedName(), aliased() ? this : null, null, Internal.condition(this, condition));
     }
 
     /**
@@ -283,7 +285,7 @@ public class Location extends TableImpl<LocationRecord> {
      * Create an inline derived table from this table
      */
     @Override
-    public Location whereExists(Select<?> select) {
+    public Location whereExists(TableLike<?> select) {
         return where(DSL.exists(select));
     }
 
@@ -291,7 +293,7 @@ public class Location extends TableImpl<LocationRecord> {
      * Create an inline derived table from this table
      */
     @Override
-    public Location whereNotExists(Select<?> select) {
+    public Location whereNotExists(TableLike<?> select) {
         return where(DSL.notExists(select));
     }
 }

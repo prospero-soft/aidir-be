@@ -17,13 +17,15 @@ import org.jooq.QueryPart;
 import org.jooq.Record;
 import org.jooq.SQL;
 import org.jooq.Schema;
-import org.jooq.Select;
 import org.jooq.Stringly;
 import org.jooq.Table;
 import org.jooq.TableField;
+import org.jooq.TableLike;
 import org.jooq.TableOptions;
 import org.jooq.UniqueKey;
 import org.jooq.impl.DSL;
+import org.jooq.impl.Internal;
+import org.jooq.impl.LazySchema;
 import org.jooq.impl.SQLDataType;
 import org.jooq.impl.TableImpl;
 
@@ -64,7 +66,7 @@ public class SubscriptionEnd extends TableImpl<SubscriptionEndRecord> {
     }
 
     private SubscriptionEnd(Name alias, Table<SubscriptionEndRecord> aliased, Field<?>[] parameters, Condition where) {
-        super(alias, null, aliased, parameters, DSL.comment(""), TableOptions.table(), where);
+        super(alias, aliased == null ? new LazySchema(DSL.name("public"), DSL.comment(""), () -> Public.PUBLIC) : null, aliased, parameters, DSL.comment(""), TableOptions.table(), where);
     }
 
     /**
@@ -117,7 +119,7 @@ public class SubscriptionEnd extends TableImpl<SubscriptionEndRecord> {
 
         @Override
         public SubscriptionEndPath as(Table<?> alias) {
-            return new SubscriptionEndPath(alias.getQualifiedName(), this);
+            return new SubscriptionEndPath(alias.getUnqualifiedName(), this);
         }
     }
 
@@ -156,7 +158,7 @@ public class SubscriptionEnd extends TableImpl<SubscriptionEndRecord> {
 
     @Override
     public SubscriptionEnd as(Table<?> alias) {
-        return new SubscriptionEnd(alias.getQualifiedName(), this);
+        return new SubscriptionEnd(alias.getUnqualifiedName(), this);
     }
 
     /**
@@ -188,7 +190,7 @@ public class SubscriptionEnd extends TableImpl<SubscriptionEndRecord> {
      */
     @Override
     public SubscriptionEnd where(Condition condition) {
-        return new SubscriptionEnd(getQualifiedName(), aliased() ? this : null, null, condition);
+        return new SubscriptionEnd(getQualifiedName(), aliased() ? this : null, null, Internal.condition(this, condition));
     }
 
     /**
@@ -255,7 +257,7 @@ public class SubscriptionEnd extends TableImpl<SubscriptionEndRecord> {
      * Create an inline derived table from this table
      */
     @Override
-    public SubscriptionEnd whereExists(Select<?> select) {
+    public SubscriptionEnd whereExists(TableLike<?> select) {
         return where(DSL.exists(select));
     }
 
@@ -263,7 +265,7 @@ public class SubscriptionEnd extends TableImpl<SubscriptionEndRecord> {
      * Create an inline derived table from this table
      */
     @Override
-    public SubscriptionEnd whereNotExists(Select<?> select) {
+    public SubscriptionEnd whereNotExists(TableLike<?> select) {
         return where(DSL.notExists(select));
     }
 }

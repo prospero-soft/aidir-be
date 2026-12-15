@@ -59,6 +59,6 @@ public class AddonBillingRecord extends UpdatableRecordImpl<AddonBillingRecord> 
         super(AddonBilling.ADDON_BILLING);
 
         setName(name);
-        resetChangedOnNotNull();
+        resetTouchedOnNotNull();
     }
 }

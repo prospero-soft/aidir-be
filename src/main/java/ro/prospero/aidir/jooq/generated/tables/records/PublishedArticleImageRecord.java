@@ -91,6 +91,6 @@ public class PublishedArticleImageRecord extends UpdatableRecordImpl<PublishedAr
         setPublishedArticleId(publishedArticleId);
         setPosition(position);
         setPath(path);
-        resetChangedOnNotNull();
+        resetTouchedOnNotNull();
     }
 }

@@ -19,13 +19,15 @@ import org.jooq.QueryPart;
 import org.jooq.Record;
 import org.jooq.SQL;
 import org.jooq.Schema;
-import org.jooq.Select;
 import org.jooq.Stringly;
 import org.jooq.Table;
 import org.jooq.TableField;
+import org.jooq.TableLike;
 import org.jooq.TableOptions;
 import org.jooq.UniqueKey;
 import org.jooq.impl.DSL;
+import org.jooq.impl.Internal;
+import org.jooq.impl.LazySchema;
 import org.jooq.impl.SQLDataType;
 import org.jooq.impl.TableImpl;
 
@@ -81,7 +83,7 @@ public class CompanyInformation extends TableImpl<CompanyInformationRecord> {
     }
 
     private CompanyInformation(Name alias, Table<CompanyInformationRecord> aliased, Field<?>[] parameters, Condition where) {
-        super(alias, null, aliased, parameters, DSL.comment(""), TableOptions.table(), where);
+        super(alias, aliased == null ? new LazySchema(DSL.name("public"), DSL.comment(""), () -> Public.PUBLIC) : null, aliased, parameters, DSL.comment(""), TableOptions.table(), where);
     }
 
     /**
@@ -134,7 +136,7 @@ public class CompanyInformation extends TableImpl<CompanyInformationRecord> {
 
         @Override
         public CompanyInformationPath as(Table<?> alias) {
-            return new CompanyInformationPath(alias.getQualifiedName(), this);
+            return new CompanyInformationPath(alias.getUnqualifiedName(), this);
         }
     }
 
@@ -177,7 +179,7 @@ public class CompanyInformation extends TableImpl<CompanyInformationRecord> {
 
     @Override
     public CompanyInformation as(Table<?> alias) {
-        return new CompanyInformation(alias.getQualifiedName(), this);
+        return new CompanyInformation(alias.getUnqualifiedName(), this);
     }
 
     /**
@@ -209,7 +211,7 @@ public class CompanyInformation extends TableImpl<CompanyInformationRecord> {
      */
     @Override
     public CompanyInformation where(Condition condition) {
-        return new CompanyInformation(getQualifiedName(), aliased() ? this : null, null, condition);
+        return new CompanyInformation(getQualifiedName(), aliased() ? this : null, null, Internal.condition(this, condition));
     }
 
     /**
@@ -276,7 +278,7 @@ public class CompanyInformation extends TableImpl<CompanyInformationRecord> {
      * Create an inline derived table from this table
      */
     @Override
-    public CompanyInformation whereExists(Select<?> select) {
+    public CompanyInformation whereExists(TableLike<?> select) {
         return where(DSL.exists(select));
     }
 
@@ -284,7 +286,7 @@ public class CompanyInformation extends TableImpl<CompanyInformationRecord> {
      * Create an inline derived table from this table
      */
     @Override
-    public CompanyInformation whereNotExists(Select<?> select) {
+    public CompanyInformation whereNotExists(TableLike<?> select) {
         return where(DSL.notExists(select));
     }
 }

@@ -19,13 +19,15 @@ import org.jooq.QueryPart;
 import org.jooq.Record;
 import org.jooq.SQL;
 import org.jooq.Schema;
-import org.jooq.Select;
 import org.jooq.Stringly;
 import org.jooq.Table;
 import org.jooq.TableField;
+import org.jooq.TableLike;
 import org.jooq.TableOptions;
 import org.jooq.UniqueKey;
 import org.jooq.impl.DSL;
+import org.jooq.impl.Internal;
+import org.jooq.impl.LazySchema;
 import org.jooq.impl.SQLDataType;
 import org.jooq.impl.TableImpl;
 
@@ -76,7 +78,7 @@ public class DataPermission extends TableImpl<DataPermissionRecord> {
     }
 
     private DataPermission(Name alias, Table<DataPermissionRecord> aliased, Field<?>[] parameters, Condition where) {
-        super(alias, null, aliased, parameters, DSL.comment(""), TableOptions.table(), where);
+        super(alias, aliased == null ? new LazySchema(DSL.name("public"), DSL.comment(""), () -> Public.PUBLIC) : null, aliased, parameters, DSL.comment(""), TableOptions.table(), where);
     }
 
     /**
@@ -129,7 +131,7 @@ public class DataPermission extends TableImpl<DataPermissionRecord> {
 
         @Override
         public DataPermissionPath as(Table<?> alias) {
-            return new DataPermissionPath(alias.getQualifiedName(), this);
+            return new DataPermissionPath(alias.getUnqualifiedName(), this);
         }
     }
 
@@ -172,7 +174,7 @@ public class DataPermission extends TableImpl<DataPermissionRecord> {
 
     @Override
     public DataPermission as(Table<?> alias) {
-        return new DataPermission(alias.getQualifiedName(), this);
+        return new DataPermission(alias.getUnqualifiedName(), this);
     }
 
     /**
@@ -204,7 +206,7 @@ public class DataPermission extends TableImpl<DataPermissionRecord> {
      */
     @Override
     public DataPermission where(Condition condition) {
-        return new DataPermission(getQualifiedName(), aliased() ? this : null, null, condition);
+        return new DataPermission(getQualifiedName(), aliased() ? this : null, null, Internal.condition(this, condition));
     }
 
     /**
@@ -271,7 +273,7 @@ public class DataPermission extends TableImpl<DataPermissionRecord> {
      * Create an inline derived table from this table
      */
     @Override
-    public DataPermission whereExists(Select<?> select) {
+    public DataPermission whereExists(TableLike<?> select) {
         return where(DSL.exists(select));
     }
 
@@ -279,7 +281,7 @@ public class DataPermission extends TableImpl<DataPermissionRecord> {
      * Create an inline derived table from this table
      */
     @Override
-    public DataPermission whereNotExists(Select<?> select) {
+    public DataPermission whereNotExists(TableLike<?> select) {
         return where(DSL.notExists(select));
     }
 }

@@ -69,6 +69,12 @@ public class AdminDealEndpoint {
         dealReviewService.devApproveAll();
     }
 
+    /** Deletes the deals the Dev Console's promo slot filler made, and answers how many there were. */
+    @PostMapping("devClearPromos")
+    public int clearDevPromos() {
+        return dealReviewService.devClearPromos();
+    }
+
     /** A synthetic deal, created and submitted for the vendor at {@code vendorIndex}. */
     @PostMapping(path = "devSubmit", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     @ResponseStatus(HttpStatus.CREATED)

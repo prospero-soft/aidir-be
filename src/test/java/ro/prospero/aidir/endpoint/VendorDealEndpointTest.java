@@ -16,12 +16,14 @@ import ro.prospero.aidir.data.DealStatus;
 import ro.prospero.aidir.data.OfferType;
 import ro.prospero.aidir.data.Placement;
 import ro.prospero.aidir.data.VendorCompanyDTO;
+import ro.prospero.aidir.exception.SlotUnavailableException;
 
 import java.nio.charset.StandardCharsets;
 import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
 
 import static org.hamcrest.Matchers.startsWith;
 import static org.mockito.ArgumentMatchers.any;
@@ -205,13 +207,36 @@ class VendorDealEndpointTest extends EndpointSecurityTestBase {
 
     @Test
     void submittingAsksTheServiceForTheSessionsDeal() throws Exception {
-        when(dealService.submit(anyLong(), anyLong())).thenReturn(deal(7L, DealStatus.PENDING));
+        when(dealService.submit(anyLong(), anyLong(), any())).thenReturn(deal(7L, DealStatus.PENDING));
 
         mockMvc.perform(postWithCsrf("/api/vendor/deals/7/submit").cookie(signIn(VENDOR)))
                .andExpect(status().isOk())
                .andExpect(jsonPath("$.status").value("pending"));
 
-        verify(dealService).submit(VENDOR_ID, 7L);
+        verify(dealService).submit(VENDOR_ID, 7L, null);
+    }
+
+    @Test
+    void submittingPassesOnTheFormsHold() throws Exception {
+        UUID hold = UUID.fromString("6f1c2d64-6a51-4c39-9a6e-2b1f00c4d7aa");
+        when(dealService.submit(anyLong(), anyLong(), any())).thenReturn(deal(7L, DealStatus.PENDING));
+
+        mockMvc.perform(postWithCsrf("/api/vendor/deals/7/submit").param("holdId", hold.toString())
+                                                                  .cookie(signIn(VENDOR)))
+               .andExpect(status().isOk());
+
+        verify(dealService).submit(VENDOR_ID, 7L, hold);
+    }
+
+    @Test
+    void submittingDatesThatAreNoLongerFreeIsA409NamingThePlacement() throws Exception {
+        when(dealService.submit(anyLong(), anyLong(), any())).thenThrow(new SlotUnavailableException(
+                List.of("banner.startDate: There's no room left in the top banner on 12 Oct 2026 - choose other dates")));
+
+        mockMvc.perform(postWithCsrf("/api/vendor/deals/7/submit").cookie(signIn(VENDOR)))
+               .andExpect(status().isConflict())
+               .andExpect(jsonPath("$.detail").value("Some of these dates are no longer available."))
+               .andExpect(jsonPath("$.constraintViolations[0]").value(startsWith("banner.startDate: ")));
     }
 
     @Test

@@ -134,6 +134,6 @@ public class TalentCertificationRecord extends UpdatableRecordImpl<TalentCertifi
         setName(name);
         setOrganization(organization);
         setYear(year);
-        resetChangedOnNotNull();
+        resetTouchedOnNotNull();
     }
 }

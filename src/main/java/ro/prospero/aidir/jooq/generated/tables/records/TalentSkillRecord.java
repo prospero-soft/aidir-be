@@ -64,6 +64,6 @@ public class TalentSkillRecord extends TableRecordImpl<TalentSkillRecord> {
 
         setAccountId(accountId);
         setSkill(skill);
-        resetChangedOnNotNull();
+        resetTouchedOnNotNull();
     }
 }

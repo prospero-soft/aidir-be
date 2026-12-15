@@ -59,6 +59,6 @@ public class DealStatusRecord extends UpdatableRecordImpl<DealStatusRecord> {
         super(DealStatus.DEAL_STATUS);
 
         setName(name);
-        resetChangedOnNotNull();
+        resetTouchedOnNotNull();
     }
 }

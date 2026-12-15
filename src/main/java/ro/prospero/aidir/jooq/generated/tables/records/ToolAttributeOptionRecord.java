@@ -74,6 +74,6 @@ public class ToolAttributeOptionRecord extends UpdatableRecordImpl<ToolAttribute
 
         setAttribute(attribute);
         setValue(value);
-        resetChangedOnNotNull();
+        resetTouchedOnNotNull();
     }
 }

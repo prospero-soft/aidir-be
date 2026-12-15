@@ -18,21 +18,42 @@ public class ToolCards {
         this.toolService = toolService;
     }
 
-    /** Logos are read for the whole set in one query, not one per row. */
+    /**
+     * What a tool promotion puts on its tool's card: its label, and its copy where it wrote any. Null copy
+     * leaves the listing's.
+     */
+    public record Promotion(String label, String headline, String shortDescription) {
+    }
+
     public List<ToolCardDTO> toCards(List<ToolRecord> rows) {
+        return toCards(rows, Map.of());
+    }
+
+    /**
+     * Logos are read for the whole set in one query, not one per row.
+     *
+     * @param promotions by tool id, for the rows a promotion put there
+     */
+    public List<ToolCardDTO> toCards(List<ToolRecord> rows, Map<Long, Promotion> promotions) {
         List<Long> ids = rows.stream().map(ToolRecord::getId).toList();
         Map<Long, String> logoUrls = toolService.findLogoUrls(ids);
 
         return rows.stream()
-                   .map(row -> new ToolCardDTO(row.getId(),
-                                               row.getName(),
-                                               row.getShortDescription(),
-                                               row.getUrl(),
-                                               JsonbArrays.readStringArray(row.getPricingModels()),
-                                               JsonbArrays.readStringArray(row.getCategories()),
-                                               JsonbArrays.readStringArray(row.getTags()),
-                                               logoUrls.get(row.getId()),
-                                               row.getApprovedAt()))
+                   .map(row -> {
+                       Promotion promotion = promotions.get(row.getId());
+                       return new ToolCardDTO(row.getId(),
+                                              promotion == null || promotion.headline() == null
+                                                      ? row.getName() : promotion.headline(),
+                                              promotion == null || promotion.shortDescription() == null
+                                                      ? row.getShortDescription() : promotion.shortDescription(),
+                                              row.getUrl(),
+                                              JsonbArrays.readStringArray(row.getPricingModels()),
+                                              JsonbArrays.readStringArray(row.getCategories()),
+                                              JsonbArrays.readStringArray(row.getTags()),
+                                              logoUrls.get(row.getId()),
+                                              row.getApprovedAt(),
+                                              promotion == null ? null : promotion.label());
+                   })
                    .toList();
     }
 }

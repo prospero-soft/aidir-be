@@ -17,13 +17,15 @@ import org.jooq.QueryPart;
 import org.jooq.Record;
 import org.jooq.SQL;
 import org.jooq.Schema;
-import org.jooq.Select;
 import org.jooq.Stringly;
 import org.jooq.Table;
 import org.jooq.TableField;
+import org.jooq.TableLike;
 import org.jooq.TableOptions;
 import org.jooq.UniqueKey;
 import org.jooq.impl.DSL;
+import org.jooq.impl.Internal;
+import org.jooq.impl.LazySchema;
 import org.jooq.impl.SQLDataType;
 import org.jooq.impl.TableImpl;
 
@@ -64,7 +66,7 @@ public class ArticleBriefStatus extends TableImpl<ArticleBriefStatusRecord> {
     }
 
     private ArticleBriefStatus(Name alias, Table<ArticleBriefStatusRecord> aliased, Field<?>[] parameters, Condition where) {
-        super(alias, null, aliased, parameters, DSL.comment(""), TableOptions.table(), where);
+        super(alias, aliased == null ? new LazySchema(DSL.name("public"), DSL.comment(""), () -> Public.PUBLIC) : null, aliased, parameters, DSL.comment(""), TableOptions.table(), where);
     }
 
     /**
@@ -119,7 +121,7 @@ public class ArticleBriefStatus extends TableImpl<ArticleBriefStatusRecord> {
 
         @Override
         public ArticleBriefStatusPath as(Table<?> alias) {
-            return new ArticleBriefStatusPath(alias.getQualifiedName(), this);
+            return new ArticleBriefStatusPath(alias.getUnqualifiedName(), this);
         }
     }
 
@@ -158,7 +160,7 @@ public class ArticleBriefStatus extends TableImpl<ArticleBriefStatusRecord> {
 
     @Override
     public ArticleBriefStatus as(Table<?> alias) {
-        return new ArticleBriefStatus(alias.getQualifiedName(), this);
+        return new ArticleBriefStatus(alias.getUnqualifiedName(), this);
     }
 
     /**
@@ -190,7 +192,7 @@ public class ArticleBriefStatus extends TableImpl<ArticleBriefStatusRecord> {
      */
     @Override
     public ArticleBriefStatus where(Condition condition) {
-        return new ArticleBriefStatus(getQualifiedName(), aliased() ? this : null, null, condition);
+        return new ArticleBriefStatus(getQualifiedName(), aliased() ? this : null, null, Internal.condition(this, condition));
     }
 
     /**
@@ -257,7 +259,7 @@ public class ArticleBriefStatus extends TableImpl<ArticleBriefStatusRecord> {
      * Create an inline derived table from this table
      */
     @Override
-    public ArticleBriefStatus whereExists(Select<?> select) {
+    public ArticleBriefStatus whereExists(TableLike<?> select) {
         return where(DSL.exists(select));
     }
 
@@ -265,7 +267,7 @@ public class ArticleBriefStatus extends TableImpl<ArticleBriefStatusRecord> {
      * Create an inline derived table from this table
      */
     @Override
-    public ArticleBriefStatus whereNotExists(Select<?> select) {
+    public ArticleBriefStatus whereNotExists(TableLike<?> select) {
         return where(DSL.notExists(select));
     }
 }

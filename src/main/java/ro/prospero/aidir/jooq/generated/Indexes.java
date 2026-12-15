@@ -15,11 +15,14 @@ import ro.prospero.aidir.jooq.generated.tables.Deal;
 import ro.prospero.aidir.jooq.generated.tables.DealPlacement;
 import ro.prospero.aidir.jooq.generated.tables.Feature;
 import ro.prospero.aidir.jooq.generated.tables.FeatureGrant;
+import ro.prospero.aidir.jooq.generated.tables.PromoBooking;
+import ro.prospero.aidir.jooq.generated.tables.PromoHold;
 import ro.prospero.aidir.jooq.generated.tables.PublishedArticle;
 import ro.prospero.aidir.jooq.generated.tables.SubmittedArticle;
 import ro.prospero.aidir.jooq.generated.tables.SubmittedArticleReviewRound;
 import ro.prospero.aidir.jooq.generated.tables.Subscription;
 import ro.prospero.aidir.jooq.generated.tables.TalentSkill;
+import ro.prospero.aidir.jooq.generated.tables.ToolPromotion;
 
 
 /**
@@ -41,6 +44,11 @@ public class Indexes {
     public static final Index FEATURE_DISPLAY_IDX = Internal.createIndex(DSL.name("feature_display_idx"), Feature.FEATURE, new OrderField[] { Feature.FEATURE.ACCOUNT_TYPE, Feature.FEATURE.DISPLAY_SECTION, Feature.FEATURE.DISPLAY_ORDER }, false);
     public static final Index FEATURE_GRANT_SPENDABLE_IDX = Internal.createIndex(DSL.name("feature_grant_spendable_idx"), FeatureGrant.FEATURE_GRANT, new OrderField[] { FeatureGrant.FEATURE_GRANT.ACCOUNT_ID, FeatureGrant.FEATURE_GRANT.FEATURE_CODE, FeatureGrant.FEATURE_GRANT.EXPIRES_AT }, false);
     public static final Index FEATURE_GRANT_SUBSCRIPTION_IDX = Internal.createIndex(DSL.name("feature_grant_subscription_idx"), FeatureGrant.FEATURE_GRANT, new OrderField[] { FeatureGrant.FEATURE_GRANT.SUBSCRIPTION_ID }, false);
+    public static final Index PROMO_BOOKING_DEAL_IDX = Internal.createIndex(DSL.name("promo_booking_deal_idx"), PromoBooking.PROMO_BOOKING, new OrderField[] { PromoBooking.PROMO_BOOKING.DEAL_ID }, false);
+    public static final Index PROMO_BOOKING_HOLD_IDX = Internal.createIndex(DSL.name("promo_booking_hold_idx"), PromoBooking.PROMO_BOOKING, new OrderField[] { PromoBooking.PROMO_BOOKING.HOLD_ID }, false);
+    public static final Index PROMO_BOOKING_TOOL_PROMOTION_IDX = Internal.createIndex(DSL.name("promo_booking_tool_promotion_idx"), PromoBooking.PROMO_BOOKING, new OrderField[] { PromoBooking.PROMO_BOOKING.TOOL_PROMOTION_ID }, false);
+    public static final Index PROMO_HOLD_ACCOUNT_IDX = Internal.createIndex(DSL.name("promo_hold_account_idx"), PromoHold.PROMO_HOLD, new OrderField[] { PromoHold.PROMO_HOLD.ACCOUNT_ID }, false);
+    public static final Index PROMO_HOLD_EXPIRES_IDX = Internal.createIndex(DSL.name("promo_hold_expires_idx"), PromoHold.PROMO_HOLD, new OrderField[] { PromoHold.PROMO_HOLD.EXPIRES_AT }, false);
     public static final Index PUBLISHED_ARTICLE_ACCOUNT_IDX = Internal.createIndex(DSL.name("published_article_account_idx"), PublishedArticle.PUBLISHED_ARTICLE, new OrderField[] { PublishedArticle.PUBLISHED_ARTICLE.ACCOUNT_ID }, false);
     public static final Index PUBLISHED_ARTICLE_PUBLISHED_AT_IDX = Internal.createIndex(DSL.name("published_article_published_at_idx"), PublishedArticle.PUBLISHED_ARTICLE, new OrderField[] { PublishedArticle.PUBLISHED_ARTICLE.PUBLISHED_AT }, false);
     public static final Index SUBMITTED_ARTICLE_ACCOUNT_IDX = Internal.createIndex(DSL.name("submitted_article_account_idx"), SubmittedArticle.SUBMITTED_ARTICLE, new OrderField[] { SubmittedArticle.SUBMITTED_ARTICLE.ACCOUNT_ID }, false);
@@ -48,4 +56,6 @@ public class Indexes {
     public static final Index SUBMITTED_ARTICLE_STATUS_IDX = Internal.createIndex(DSL.name("submitted_article_status_idx"), SubmittedArticle.SUBMITTED_ARTICLE, new OrderField[] { SubmittedArticle.SUBMITTED_ARTICLE.STATUS }, false);
     public static final Index SUBSCRIPTION_ACCOUNT_HISTORY_IDX = Internal.createIndex(DSL.name("subscription_account_history_idx"), Subscription.SUBSCRIPTION, new OrderField[] { Subscription.SUBSCRIPTION.ACCOUNT_ID, Subscription.SUBSCRIPTION.PERIOD_START }, false);
     public static final Index TALENT_SKILL_SKILL_IDX = Internal.createIndex(DSL.name("talent_skill_skill_idx"), TalentSkill.TALENT_SKILL, new OrderField[] { TalentSkill.TALENT_SKILL.SKILL }, false);
+    public static final Index TOOL_PROMOTION_ACCOUNT_IDX = Internal.createIndex(DSL.name("tool_promotion_account_idx"), ToolPromotion.TOOL_PROMOTION, new OrderField[] { ToolPromotion.TOOL_PROMOTION.ACCOUNT_ID }, false);
+    public static final Index TOOL_PROMOTION_STATUS_IDX = Internal.createIndex(DSL.name("tool_promotion_status_idx"), ToolPromotion.TOOL_PROMOTION, new OrderField[] { ToolPromotion.TOOL_PROMOTION.STATUS }, false);
 }

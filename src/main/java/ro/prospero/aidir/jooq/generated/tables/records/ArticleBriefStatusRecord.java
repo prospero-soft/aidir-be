@@ -59,6 +59,6 @@ public class ArticleBriefStatusRecord extends UpdatableRecordImpl<ArticleBriefSt
         super(ArticleBriefStatus.ARTICLE_BRIEF_STATUS);
 
         setName(name);
-        resetChangedOnNotNull();
+        resetTouchedOnNotNull();
     }
 }

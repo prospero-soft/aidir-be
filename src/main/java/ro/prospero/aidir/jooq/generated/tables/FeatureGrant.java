@@ -23,14 +23,15 @@ import org.jooq.QueryPart;
 import org.jooq.Record;
 import org.jooq.SQL;
 import org.jooq.Schema;
-import org.jooq.Select;
 import org.jooq.Stringly;
 import org.jooq.Table;
 import org.jooq.TableField;
+import org.jooq.TableLike;
 import org.jooq.TableOptions;
 import org.jooq.UniqueKey;
 import org.jooq.impl.DSL;
 import org.jooq.impl.Internal;
+import org.jooq.impl.LazySchema;
 import org.jooq.impl.SQLDataType;
 import org.jooq.impl.TableImpl;
 
@@ -68,7 +69,7 @@ public class FeatureGrant extends TableImpl<FeatureGrantRecord> {
     /**
      * The column <code>public.feature_grant.id</code>.
      */
-    public final TableField<FeatureGrantRecord, Long> ID = createField(DSL.name("id"), SQLDataType.BIGINT.nullable(false).identity(true), this, "");
+    public final TableField<FeatureGrantRecord, Long> ID = createField(DSL.name("id"), SQLDataType.BIGINT.nullable(false).generatedByDefaultAsIdentity(), this, "");
 
     /**
      * The column <code>public.feature_grant.account_id</code>.
@@ -115,7 +116,7 @@ public class FeatureGrant extends TableImpl<FeatureGrantRecord> {
     }
 
     private FeatureGrant(Name alias, Table<FeatureGrantRecord> aliased, Field<?>[] parameters, Condition where) {
-        super(alias, null, aliased, parameters, DSL.comment(""), TableOptions.table(), where);
+        super(alias, aliased == null ? new LazySchema(DSL.name("public"), DSL.comment(""), () -> Public.PUBLIC) : null, aliased, parameters, DSL.comment(""), TableOptions.table(), where);
     }
 
     /**
@@ -168,7 +169,7 @@ public class FeatureGrant extends TableImpl<FeatureGrantRecord> {
 
         @Override
         public FeatureGrantPath as(Table<?> alias) {
-            return new FeatureGrantPath(alias.getQualifiedName(), this);
+            return new FeatureGrantPath(alias.getUnqualifiedName(), this);
         }
     }
 
@@ -267,7 +268,7 @@ public class FeatureGrant extends TableImpl<FeatureGrantRecord> {
 
     @Override
     public FeatureGrant as(Table<?> alias) {
-        return new FeatureGrant(alias.getQualifiedName(), this);
+        return new FeatureGrant(alias.getUnqualifiedName(), this);
     }
 
     /**
@@ -299,7 +300,7 @@ public class FeatureGrant extends TableImpl<FeatureGrantRecord> {
      */
     @Override
     public FeatureGrant where(Condition condition) {
-        return new FeatureGrant(getQualifiedName(), aliased() ? this : null, null, condition);
+        return new FeatureGrant(getQualifiedName(), aliased() ? this : null, null, Internal.condition(this, condition));
     }
 
     /**
@@ -366,7 +367,7 @@ public class FeatureGrant extends TableImpl<FeatureGrantRecord> {
      * Create an inline derived table from this table
      */
     @Override
-    public FeatureGrant whereExists(Select<?> select) {
+    public FeatureGrant whereExists(TableLike<?> select) {
         return where(DSL.exists(select));
     }
 
@@ -374,7 +375,7 @@ public class FeatureGrant extends TableImpl<FeatureGrantRecord> {
      * Create an inline derived table from this table
      */
     @Override
-    public FeatureGrant whereNotExists(Select<?> select) {
+    public FeatureGrant whereNotExists(TableLike<?> select) {
         return where(DSL.notExists(select));
     }
 }

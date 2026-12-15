@@ -24,14 +24,15 @@ import org.jooq.QueryPart;
 import org.jooq.Record;
 import org.jooq.SQL;
 import org.jooq.Schema;
-import org.jooq.Select;
 import org.jooq.Stringly;
 import org.jooq.Table;
 import org.jooq.TableField;
+import org.jooq.TableLike;
 import org.jooq.TableOptions;
 import org.jooq.UniqueKey;
 import org.jooq.impl.DSL;
 import org.jooq.impl.Internal;
+import org.jooq.impl.LazySchema;
 import org.jooq.impl.SQLDataType;
 import org.jooq.impl.TableImpl;
 
@@ -71,7 +72,7 @@ public class PublishedArticle extends TableImpl<PublishedArticleRecord> {
     /**
      * The column <code>public.published_article.id</code>.
      */
-    public final TableField<PublishedArticleRecord, Long> ID = createField(DSL.name("id"), SQLDataType.BIGINT.nullable(false).identity(true), this, "");
+    public final TableField<PublishedArticleRecord, Long> ID = createField(DSL.name("id"), SQLDataType.BIGINT.nullable(false).generatedByDefaultAsIdentity(), this, "");
 
     /**
      * The column <code>public.published_article.slug</code>.
@@ -153,7 +154,7 @@ public class PublishedArticle extends TableImpl<PublishedArticleRecord> {
     }
 
     private PublishedArticle(Name alias, Table<PublishedArticleRecord> aliased, Field<?>[] parameters, Condition where) {
-        super(alias, null, aliased, parameters, DSL.comment(""), TableOptions.table(), where);
+        super(alias, aliased == null ? new LazySchema(DSL.name("public"), DSL.comment(""), () -> Public.PUBLIC) : null, aliased, parameters, DSL.comment(""), TableOptions.table(), where);
     }
 
     /**
@@ -206,7 +207,7 @@ public class PublishedArticle extends TableImpl<PublishedArticleRecord> {
 
         @Override
         public PublishedArticlePath as(Table<?> alias) {
-            return new PublishedArticlePath(alias.getQualifiedName(), this);
+            return new PublishedArticlePath(alias.getUnqualifiedName(), this);
         }
     }
 
@@ -332,7 +333,7 @@ public class PublishedArticle extends TableImpl<PublishedArticleRecord> {
 
     @Override
     public PublishedArticle as(Table<?> alias) {
-        return new PublishedArticle(alias.getQualifiedName(), this);
+        return new PublishedArticle(alias.getUnqualifiedName(), this);
     }
 
     /**
@@ -364,7 +365,7 @@ public class PublishedArticle extends TableImpl<PublishedArticleRecord> {
      */
     @Override
     public PublishedArticle where(Condition condition) {
-        return new PublishedArticle(getQualifiedName(), aliased() ? this : null, null, condition);
+        return new PublishedArticle(getQualifiedName(), aliased() ? this : null, null, Internal.condition(this, condition));
     }
 
     /**
@@ -431,7 +432,7 @@ public class PublishedArticle extends TableImpl<PublishedArticleRecord> {
      * Create an inline derived table from this table
      */
     @Override
-    public PublishedArticle whereExists(Select<?> select) {
+    public PublishedArticle whereExists(TableLike<?> select) {
         return where(DSL.exists(select));
     }
 
@@ -439,7 +440,7 @@ public class PublishedArticle extends TableImpl<PublishedArticleRecord> {
      * Create an inline derived table from this table
      */
     @Override
-    public PublishedArticle whereNotExists(Select<?> select) {
+    public PublishedArticle whereNotExists(TableLike<?> select) {
         return where(DSL.notExists(select));
     }
 }

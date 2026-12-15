@@ -25,14 +25,15 @@ import org.jooq.QueryPart;
 import org.jooq.Record;
 import org.jooq.SQL;
 import org.jooq.Schema;
-import org.jooq.Select;
 import org.jooq.Stringly;
 import org.jooq.Table;
 import org.jooq.TableField;
+import org.jooq.TableLike;
 import org.jooq.TableOptions;
 import org.jooq.UniqueKey;
 import org.jooq.impl.DSL;
 import org.jooq.impl.Internal;
+import org.jooq.impl.LazySchema;
 import org.jooq.impl.SQLDataType;
 import org.jooq.impl.TableImpl;
 
@@ -73,7 +74,7 @@ public class ArticleBrief extends TableImpl<ArticleBriefRecord> {
     /**
      * The column <code>public.article_brief.id</code>.
      */
-    public final TableField<ArticleBriefRecord, Long> ID = createField(DSL.name("id"), SQLDataType.BIGINT.nullable(false).identity(true), this, "");
+    public final TableField<ArticleBriefRecord, Long> ID = createField(DSL.name("id"), SQLDataType.BIGINT.nullable(false).generatedByDefaultAsIdentity(), this, "");
 
     /**
      * The column <code>public.article_brief.account_id</code>.
@@ -195,7 +196,7 @@ public class ArticleBrief extends TableImpl<ArticleBriefRecord> {
     }
 
     private ArticleBrief(Name alias, Table<ArticleBriefRecord> aliased, Field<?>[] parameters, Condition where) {
-        super(alias, null, aliased, parameters, DSL.comment(""), TableOptions.table(), where);
+        super(alias, aliased == null ? new LazySchema(DSL.name("public"), DSL.comment(""), () -> Public.PUBLIC) : null, aliased, parameters, DSL.comment(""), TableOptions.table(), where);
     }
 
     /**
@@ -248,7 +249,7 @@ public class ArticleBrief extends TableImpl<ArticleBriefRecord> {
 
         @Override
         public ArticleBriefPath as(Table<?> alias) {
-            return new ArticleBriefPath(alias.getQualifiedName(), this);
+            return new ArticleBriefPath(alias.getUnqualifiedName(), this);
         }
     }
 
@@ -395,7 +396,7 @@ public class ArticleBrief extends TableImpl<ArticleBriefRecord> {
 
     @Override
     public ArticleBrief as(Table<?> alias) {
-        return new ArticleBrief(alias.getQualifiedName(), this);
+        return new ArticleBrief(alias.getUnqualifiedName(), this);
     }
 
     /**
@@ -427,7 +428,7 @@ public class ArticleBrief extends TableImpl<ArticleBriefRecord> {
      */
     @Override
     public ArticleBrief where(Condition condition) {
-        return new ArticleBrief(getQualifiedName(), aliased() ? this : null, null, condition);
+        return new ArticleBrief(getQualifiedName(), aliased() ? this : null, null, Internal.condition(this, condition));
     }
 
     /**
@@ -494,7 +495,7 @@ public class ArticleBrief extends TableImpl<ArticleBriefRecord> {
      * Create an inline derived table from this table
      */
     @Override
-    public ArticleBrief whereExists(Select<?> select) {
+    public ArticleBrief whereExists(TableLike<?> select) {
         return where(DSL.exists(select));
     }
 
@@ -502,7 +503,7 @@ public class ArticleBrief extends TableImpl<ArticleBriefRecord> {
      * Create an inline derived table from this table
      */
     @Override
-    public ArticleBrief whereNotExists(Select<?> select) {
+    public ArticleBrief whereNotExists(TableLike<?> select) {
         return where(DSL.notExists(select));
     }
 }

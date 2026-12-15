@@ -8,12 +8,35 @@
 
 === Try to use figma to add learning page
 
+=== tool promotions: what is left open
+Vendors promote their listed tool on `/promotions/create`, apart from deals: the five tool placements
+(`home-directory`, `featured-tools`, `browse-sponsored`, `browse-category`, `spotlight`) are sold from their
+own `promo_slot` rows, which `promo_booking`'s `(slot, subject_kind)` key keeps apart from the deal slots. The
+Tool Spotlight beside the homepage's and the directory's search is a tool slot; the Deal Spotlight on `/deals`
+stays a deal slot. Still open:
+
+* prices are display strings in `toolPromotionData.ts`. The two browse placements reuse the monthly prices of
+  Sponsored Placement and Category Ranking Boost from onboarding's `PROMO_OPTIONS`, though they are sold by
+  the run; the homepage directory (€69), Featured Tools (€49) and Tool Spotlight (€59) prices are placeholders
+* the Tool Spotlight strip is left out while nothing is booked into it, unlike the homepage directory and
+  Featured Tools, which are filled up with the newest listings
+* there is no payment, so cancelling an approved promotion refunds nothing
+* impressions and clicks of promoted rows are not tracked; the dashboard's Performance tab says so
+* the tool page's "Promote Your AI Tool" card (`SidebarPromote`) sends everyone to vendor onboarding, a
+  signed-in vendor included, rather than to `/promotions/create`
+* the homepage directory's tabs, sort and category sidebar change nothing: it shows the slot's promoted
+  rows and then the newest listings whatever is picked
+
 === Deal directory: add 'Claim' button to cards?
 
 === Deals: should we allow deals to target a specific plan for a tool?
 This would also show up in the tool details screen on the targeted plan.
 
-=== Deals: should standard placement be included in any placement?
+=== Deals:  standard placement should be included in any placement
+make the option always on for any deal
+
+=== Deals: sponsored label should be an auto-updated, non-editable field with the following values
+sponsored (base), po
 
 === open-source tools, where to capture and display this information?
 
@@ -54,8 +77,75 @@ select candidate deals, rank them, compose layout from template, submit to newsl
 
 ==== [BE] newsletter data model
 
-=== deal scheduling
-right now vendors can set up deals by selecting any future date in the calendar, but many deal slots are limited in number; I need to devise a mechanism  to signal campaign availability so we don't promise things we can't deliver.
+=== deal scheduling: what the promo slots leave open
+The limited deal placements are booked through `promo_slot` and `promo_booking`: the deal form holds the
+positions it picked while the vendor fills it in, and submitting books them. Still open:
+
+* approving a deal after its start date: the days that passed while it waited for review are lost, and
+  once placements are paid for they need a refund or a shift of the run
+* the hold's 60-minute cap bounds one sitting only: a lapsed hold asked for again starts over, so a vendor
+  can keep positions by re-picking them. Taking payment at submit is what really stops it
+* once payment exists, a checkout at an external provider needs the hold extended for its duration
+
+=== promo slots: what the calendar and shares leave open
+Each slot has a calendar, `promo_slot_day`, with a row per scope and day holding that day's positions; a
+booking has a `promo_booking_day` row per day it covers, and a write locks only the calendar rows of its own
+days. The admin's Promo Calendar (`/admin/promo-calendar`) lowers a day's positions or closes it. A position
+can be sold in shares (`promo_slot.shares_per_position`), which the site rotates through the day's
+quarter-hours. Still open:
+
+* every slot sells whole positions (`shares_per_position` is 1 everywhere). Choose which slots sell shares;
+  `shares_per_position` can only be changed for a slot with no bookings, since a booking's shares are counted
+  in it
+* a share's price is the placement's price times the share, as the form says, but prices are display strings
+  and nothing computes the reduced one
+* the vendor dashboards show a placement's dates but not its share
+* raising a slot's `positions` reaches only the days nothing has been held or booked on yet; the days with a
+  calendar row keep theirs until changed one by one in the Promo Calendar
+* lapsed holds are deleted at the start of the next hold request; with no scheduler, a quiet period leaves
+  them in place, uncounted, until then
+
+=== promo slots: share by impressions
+A share of a slot is a share of the day's quarter-hours. Selling it as a share of the slot's impressions
+instead, as Ad Manager's sponsorship line items do, needs:
+
+* an impression log first: a daily aggregate per slot, scope, day and booking (`promo_impression`), written
+  when the promoted rows are rendered, not when they are fetched
+* selection per request: the same systematic sampling over the day's positions as `PromoRotation`, with a
+  random offset instead of the quarter-hour's. `/api/tool/promoted` and `/api/deals/slots` could then no
+  longer be cached for a quarter-hour
+* pacing: weight the next requests towards a booking running under its share so far that day
+* a decision on under-delivery: a make-good on another day, or a refund, and a delivery report on the vendor
+  dashboard
+
+=== promo scheduling: positions in results lists
+`/api/tool/browse` leads its first page with the tool promotions booked into `browse-sponsored`, and into
+`browse-top-category` when it is narrowed to one category. The other positions sold inside result lists have
+no schedule yet: Highlighted Listing (€56/mo) from `PROMO_OPTIONS` in vendor onboarding, the
+`vendor_search_boost_30d` add-on, the plan features under "apply vendor entitlements to ranking", and on the
+talent side `talent_featured_badge`, `talent_search_boost` and `talent_sponsored_priority`. The Featured tabs
+on `/browse` and `/talent` (see "featured and trending signals") could read from the same schedule.
+
+=== promo scheduling: newsletter and social placements
+Newsletter and social promotion are sold in several places, none of them with dates: Newsletter Feature
+(€87/mo) in onboarding's `PROMO_OPTIONS`, Newsletter Inclusion (€89) and Social Media Promotion (€65) under
+"articles: promotion add-ons", the Growth plan's newsletter feature, the Premium plan's social media
+promotion and the `vendor_newsletter_slot` add-on. Once newsletters are sent (see "newsletter support"),
+treat each issue's slots as inventory with the same per-position limit as the slots on the site. Decide
+what a social promotion books: a post on a given day and channel, or something else.
+
+=== deals: where the sidebar placement appears
+Deal creation sells a `sidebar` placement (€49, "Appear alongside relevant deal content"), and no public
+page shows it. Decide where it appears, or drop it from the placements.
+
+=== promo scheduling: the mega-menu's Featured Deals card
+The mega-menu's Featured Deals card (`FeaturedDealCard`) is a promo slot that nothing sells. Define a product
+for it, with its price, durations and what it shows, or have it read the homepage Featured Deals slot.
+
+=== [FE] tool details: Limited Time Offer shows the tool's running deals
+`SidebarPricingPromo` shows the same hardcoded 40%-off offer on every tool page. It should show the deals
+running for the tool on the page, and nothing when none is. Nothing links a deal to a directory listing yet:
+see "directory 'Discounted' filter: tools with a running deal".
 
 === time zones in deal scheduling
 A deal's start date is a bare `DATE`, and "today" means a different day on each side. The front end
