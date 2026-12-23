@@ -37,6 +37,8 @@ import org.jooq.impl.TableImpl;
 import ro.prospero.aidir.jooq.generated.Keys;
 import ro.prospero.aidir.jooq.generated.Public;
 import ro.prospero.aidir.jooq.generated.tables.Account.AccountPath;
+import ro.prospero.aidir.jooq.generated.tables.NewsletterCandidate.NewsletterCandidatePath;
+import ro.prospero.aidir.jooq.generated.tables.NewsletterEditionItem.NewsletterEditionItemPath;
 import ro.prospero.aidir.jooq.generated.tables.ToolImageMetadata.ToolImageMetadataPath;
 import ro.prospero.aidir.jooq.generated.tables.ToolPromotion.ToolPromotionPath;
 import ro.prospero.aidir.jooq.generated.tables.ToolSubmission.ToolSubmissionPath;
@@ -319,6 +321,32 @@ public class Tool extends TableImpl<ToolRecord> {
             _toolSubmission = new ToolSubmissionPath(this, Keys.TOOL__TOOL_TOOL_SUBMISSION_ID_FKEY, null);
 
         return _toolSubmission;
+    }
+
+    private transient NewsletterCandidatePath _newsletterCandidate;
+
+    /**
+     * Get the implicit to-many join path to the
+     * <code>public.newsletter_candidate</code> table
+     */
+    public NewsletterCandidatePath newsletterCandidate() {
+        if (_newsletterCandidate == null)
+            _newsletterCandidate = new NewsletterCandidatePath(this, null, Keys.NEWSLETTER_CANDIDATE__NEWSLETTER_CANDIDATE_TOOL_ID_FKEY.getInverseKey());
+
+        return _newsletterCandidate;
+    }
+
+    private transient NewsletterEditionItemPath _newsletterEditionItem;
+
+    /**
+     * Get the implicit to-many join path to the
+     * <code>public.newsletter_edition_item</code> table
+     */
+    public NewsletterEditionItemPath newsletterEditionItem() {
+        if (_newsletterEditionItem == null)
+            _newsletterEditionItem = new NewsletterEditionItemPath(this, null, Keys.NEWSLETTER_EDITION_ITEM__NEWSLETTER_EDITION_ITEM_TOOL_ID_FKEY.getInverseKey());
+
+        return _newsletterEditionItem;
     }
 
     private transient ToolImageMetadataPath _toolImageMetadata;

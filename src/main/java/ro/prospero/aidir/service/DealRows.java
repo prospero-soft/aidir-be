@@ -166,17 +166,21 @@ public class DealRows {
     }
 
     private PlacementContent toContent(DealPlacementRecord row) {
+        return new PlacementContent(new Schedule(row.getDurationDays(), row.getStartDate(), row.getShares()),
+                                    new Info(row.getLine1(), row.getLine2()),
+                                    offerOf(row));
+    }
+
+    /** The placement's offer, its terms read out of {@code offer_terms}. */
+    public Offer offerOf(DealPlacementRecord row) {
         OfferTerms terms = readTerms(row.getOfferTerms());
         Short discountPercent = row.getDiscountPercent();
-        return new PlacementContent(
-                new Schedule(row.getDurationDays(), row.getStartDate(), row.getShares()),
-                new Info(row.getLine1(), row.getLine2()),
-                new Offer(row.getOfferType() == null ? null : OfferType.fromWire(row.getOfferType()),
-                          terms.currency(), terms.originalPrice(), terms.dealPrice(),
-                          discountPercent == null ? null : discountPercent.intValue(), terms.discountMonths(),
-                          terms.trialDays(), terms.billingPeriod(), terms.creditType(), terms.creditAmount(),
-                          terms.estimatedValue(), terms.customText(), row.getDealLabel(), row.getButtonText(),
-                          row.getDestinationUrl(), row.getSpotlightText(), row.getBannerBadge()));
+        return new Offer(row.getOfferType() == null ? null : OfferType.fromWire(row.getOfferType()),
+                         terms.currency(), terms.originalPrice(), terms.dealPrice(),
+                         discountPercent == null ? null : discountPercent.intValue(), terms.discountMonths(),
+                         terms.trialDays(), terms.billingPeriod(), terms.creditType(), terms.creditAmount(),
+                         terms.estimatedValue(), terms.customText(), row.getDealLabel(), row.getButtonText(),
+                         row.getDestinationUrl(), row.getSpotlightText(), row.getBannerBadge());
     }
 
     private static JSONB writeTerms(OfferTerms terms) {

@@ -42,6 +42,8 @@ import ro.prospero.aidir.jooq.generated.tables.ArticleBriefDraft.ArticleBriefDra
 import ro.prospero.aidir.jooq.generated.tables.CompanyInformation.CompanyInformationPath;
 import ro.prospero.aidir.jooq.generated.tables.Deal.DealPath;
 import ro.prospero.aidir.jooq.generated.tables.FeatureGrant.FeatureGrantPath;
+import ro.prospero.aidir.jooq.generated.tables.NewsletterCandidate.NewsletterCandidatePath;
+import ro.prospero.aidir.jooq.generated.tables.NewsletterEdition.NewsletterEditionPath;
 import ro.prospero.aidir.jooq.generated.tables.PromoBooking.PromoBookingPath;
 import ro.prospero.aidir.jooq.generated.tables.PromoHold.PromoHoldPath;
 import ro.prospero.aidir.jooq.generated.tables.PublishedArticle.PublishedArticlePath;
@@ -313,6 +315,75 @@ public class Account extends TableImpl<AccountRecord> {
             _featureGrant = new FeatureGrantPath(this, null, Keys.FEATURE_GRANT__FEATURE_GRANT_ACCOUNT_ID_FKEY.getInverseKey());
 
         return _featureGrant;
+    }
+
+    private transient NewsletterCandidatePath _newsletterCandidate;
+
+    /**
+     * Get the implicit to-many join path to the
+     * <code>public.newsletter_candidate</code> table
+     */
+    public NewsletterCandidatePath newsletterCandidate() {
+        if (_newsletterCandidate == null)
+            _newsletterCandidate = new NewsletterCandidatePath(this, null, Keys.NEWSLETTER_CANDIDATE__NEWSLETTER_CANDIDATE_ADDED_BY_FKEY.getInverseKey());
+
+        return _newsletterCandidate;
+    }
+
+    private transient NewsletterEditionPath _newsletterEditionCreatedByFkey;
+
+    /**
+     * Get the implicit to-many join path to the
+     * <code>public.newsletter_edition</code> table, via the
+     * <code>newsletter_edition_created_by_fkey</code> key
+     */
+    public NewsletterEditionPath newsletterEditionCreatedByFkey() {
+        if (_newsletterEditionCreatedByFkey == null)
+            _newsletterEditionCreatedByFkey = new NewsletterEditionPath(this, null, Keys.NEWSLETTER_EDITION__NEWSLETTER_EDITION_CREATED_BY_FKEY.getInverseKey());
+
+        return _newsletterEditionCreatedByFkey;
+    }
+
+    private transient NewsletterEditionPath _newsletterEditionReviewedByFkey;
+
+    /**
+     * Get the implicit to-many join path to the
+     * <code>public.newsletter_edition</code> table, via the
+     * <code>newsletter_edition_reviewed_by_fkey</code> key
+     */
+    public NewsletterEditionPath newsletterEditionReviewedByFkey() {
+        if (_newsletterEditionReviewedByFkey == null)
+            _newsletterEditionReviewedByFkey = new NewsletterEditionPath(this, null, Keys.NEWSLETTER_EDITION__NEWSLETTER_EDITION_REVIEWED_BY_FKEY.getInverseKey());
+
+        return _newsletterEditionReviewedByFkey;
+    }
+
+    private transient NewsletterEditionPath _newsletterEditionSentByFkey;
+
+    /**
+     * Get the implicit to-many join path to the
+     * <code>public.newsletter_edition</code> table, via the
+     * <code>newsletter_edition_sent_by_fkey</code> key
+     */
+    public NewsletterEditionPath newsletterEditionSentByFkey() {
+        if (_newsletterEditionSentByFkey == null)
+            _newsletterEditionSentByFkey = new NewsletterEditionPath(this, null, Keys.NEWSLETTER_EDITION__NEWSLETTER_EDITION_SENT_BY_FKEY.getInverseKey());
+
+        return _newsletterEditionSentByFkey;
+    }
+
+    private transient NewsletterEditionPath _newsletterEditionSubmittedByFkey;
+
+    /**
+     * Get the implicit to-many join path to the
+     * <code>public.newsletter_edition</code> table, via the
+     * <code>newsletter_edition_submitted_by_fkey</code> key
+     */
+    public NewsletterEditionPath newsletterEditionSubmittedByFkey() {
+        if (_newsletterEditionSubmittedByFkey == null)
+            _newsletterEditionSubmittedByFkey = new NewsletterEditionPath(this, null, Keys.NEWSLETTER_EDITION__NEWSLETTER_EDITION_SUBMITTED_BY_FKEY.getInverseKey());
+
+        return _newsletterEditionSubmittedByFkey;
     }
 
     private transient PromoBookingPath _promoBooking;

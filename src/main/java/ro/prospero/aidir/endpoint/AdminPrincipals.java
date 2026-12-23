@@ -20,7 +20,7 @@ final class AdminPrincipals {
             throw new AuthenticationCredentialsNotFoundException("No session");
         }
         if (!ADMIN.equals(principal.getAccountType())) {
-            throw new AccessDeniedException("Only admin accounts write briefs");
+            throw new AccessDeniedException("Only admin accounts can do this");
         }
         return principal.getAccountId();
     }

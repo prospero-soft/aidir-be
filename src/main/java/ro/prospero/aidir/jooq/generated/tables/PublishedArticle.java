@@ -42,6 +42,8 @@ import ro.prospero.aidir.jooq.generated.Public;
 import ro.prospero.aidir.jooq.generated.tables.Account.AccountPath;
 import ro.prospero.aidir.jooq.generated.tables.ArticleBrief.ArticleBriefPath;
 import ro.prospero.aidir.jooq.generated.tables.NewsTopic.NewsTopicPath;
+import ro.prospero.aidir.jooq.generated.tables.NewsletterCandidate.NewsletterCandidatePath;
+import ro.prospero.aidir.jooq.generated.tables.NewsletterEditionItem.NewsletterEditionItemPath;
 import ro.prospero.aidir.jooq.generated.tables.PublishedArticleImage.PublishedArticleImagePath;
 import ro.prospero.aidir.jooq.generated.tables.PublishedArticleTopic.PublishedArticleTopicPath;
 import ro.prospero.aidir.jooq.generated.tables.SubmittedArticle.SubmittedArticlePath;
@@ -277,6 +279,32 @@ public class PublishedArticle extends TableImpl<PublishedArticleRecord> {
             _submittedArticle = new SubmittedArticlePath(this, Keys.PUBLISHED_ARTICLE__PUBLISHED_ARTICLE_SUBMITTED_ARTICLE_ID_FKEY, null);
 
         return _submittedArticle;
+    }
+
+    private transient NewsletterCandidatePath _newsletterCandidate;
+
+    /**
+     * Get the implicit to-many join path to the
+     * <code>public.newsletter_candidate</code> table
+     */
+    public NewsletterCandidatePath newsletterCandidate() {
+        if (_newsletterCandidate == null)
+            _newsletterCandidate = new NewsletterCandidatePath(this, null, Keys.NEWSLETTER_CANDIDATE__NEWSLETTER_CANDIDATE_PUBLISHED_ARTICLE_ID_FKEY.getInverseKey());
+
+        return _newsletterCandidate;
+    }
+
+    private transient NewsletterEditionItemPath _newsletterEditionItem;
+
+    /**
+     * Get the implicit to-many join path to the
+     * <code>public.newsletter_edition_item</code> table
+     */
+    public NewsletterEditionItemPath newsletterEditionItem() {
+        if (_newsletterEditionItem == null)
+            _newsletterEditionItem = new NewsletterEditionItemPath(this, null, Keys.NEWSLETTER_EDITION_ITEM__NEWSLETTER_EDITION_ITEM_PUBLISHED_ARTICLE_ID_FKEY.getInverseKey());
+
+        return _newsletterEditionItem;
     }
 
     private transient PublishedArticleImagePath _publishedArticleImage;

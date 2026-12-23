@@ -1343,6 +1343,256 @@ CREATE TABLE published_article_image (
 );
 
 -- ---------------------------------------------------------------------------
+-- Newsletters, composed by our editors from content already on the site. Each target is a newsletter of
+-- its own, sent to its own subscribers at its own pace:
+--
+--   newsletter_candidate     the target's library: content an editor picked and scored for it
+--   newsletter_edition       one issue, composed from the library into the target's template sections, then
+--                            reviewed by another editor and marked sent
+--
+-- A target, its accepted content and its sections are rows, so a new newsletter is seed data plus a
+-- template under templates/newsletter. Content is referenced through one nullable key per kind, as
+-- promo_booking references what it was bought for: a new kind is a column and a CASE branch.
+-- Subscribers and sending are not here yet; an edition is marked sent by hand.
+-- ---------------------------------------------------------------------------
+
+CREATE TABLE newsletter_target (
+    code VARCHAR PRIMARY KEY,
+    label VARCHAR NOT NULL,
+    description VARCHAR NOT NULL,
+    position INT NOT NULL
+);
+
+INSERT INTO newsletter_target (code, label, description, position) VALUES
+    ('ai-tools', 'AI Tools', 'New and notable AI tools, with articles worth reading', 1),
+    ('ai-deals', 'AI Deals & Promotions', 'The best running deals and promotions on AI products', 2);
+
+CREATE TABLE newsletter_content_kind (
+    name VARCHAR PRIMARY KEY
+);
+
+INSERT INTO newsletter_content_kind (name) VALUES ('tool'), ('article'), ('deal');
+
+CREATE TABLE newsletter_target_kind (
+    target VARCHAR NOT NULL REFERENCES newsletter_target(code),
+    kind VARCHAR NOT NULL REFERENCES newsletter_content_kind(name),
+    CONSTRAINT newsletter_target_kind_pk PRIMARY KEY (target, kind)
+);
+
+INSERT INTO newsletter_target_kind (target, kind) VALUES
+    ('ai-tools', 'tool'),
+    ('ai-tools', 'article'),
+    ('ai-deals', 'deal');
+
+-- A content section lists library items of one kind, up to max_items; an editorial section holds copy the
+-- editor writes, up to max_characters as the composer counts them. The two unique keys are what edition
+-- items and copy reference, so an item only lands in a content section of its kind and copy only in an
+-- editorial section. required is checked when an edition is submitted, so a draft can be incomplete.
+CREATE TABLE newsletter_section_type (
+    name VARCHAR PRIMARY KEY
+);
+
+INSERT INTO newsletter_section_type (name) VALUES ('content'), ('editorial');
+
+CREATE TABLE newsletter_section (
+    target VARCHAR NOT NULL REFERENCES newsletter_target(code),
+    code VARCHAR NOT NULL,
+    label VARCHAR NOT NULL,
+    position INT NOT NULL,
+    section_type VARCHAR NOT NULL REFERENCES newsletter_section_type(name),
+    kind VARCHAR,
+    max_items INT CHECK (max_items > 0),
+    max_characters INT CHECK (max_characters > 0),
+    required BOOLEAN NOT NULL DEFAULT false,
+    CONSTRAINT newsletter_section_pk PRIMARY KEY (target, code),
+    CONSTRAINT newsletter_section_kind_fk FOREIGN KEY (target, kind) REFERENCES newsletter_target_kind (target, kind),
+    CONSTRAINT newsletter_section_shape CHECK (CASE section_type
+                                                   WHEN 'content' THEN kind IS NOT NULL
+                                                                       AND max_items IS NOT NULL
+                                                                       AND max_characters IS NULL
+                                                   ELSE kind IS NULL
+                                                        AND max_items IS NULL
+                                                        AND max_characters IS NOT NULL
+                                               END),
+    CONSTRAINT newsletter_section_kind_uq UNIQUE (target, code, kind),
+    CONSTRAINT newsletter_section_type_uq UNIQUE (target, code, section_type),
+    CONSTRAINT newsletter_section_position_uq UNIQUE (target, position)
+);
+
+INSERT INTO newsletter_section (target, code, label, position, section_type, kind, max_items, max_characters, required) VALUES
+    ('ai-tools', 'intro', 'Intro', 1, 'editorial', NULL, NULL, 1500, true),
+    ('ai-tools', 'top-pick', 'Top pick', 2, 'content', 'tool', 1, NULL, true),
+    ('ai-tools', 'tools', 'Tools of the week', 3, 'content', 'tool', 8, NULL, false),
+    ('ai-tools', 'editors-take', 'Editor''s take', 4, 'editorial', NULL, NULL, 2500, false),
+    ('ai-tools', 'reading', 'Worth reading', 5, 'content', 'article', 4, NULL, false),
+    ('ai-deals', 'intro', 'Intro', 1, 'editorial', NULL, NULL, 1500, true),
+    ('ai-deals', 'featured-deal', 'Featured deal', 2, 'content', 'deal', 1, NULL, true),
+    ('ai-deals', 'deals', 'More deals', 3, 'content', 'deal', 10, NULL, false),
+    ('ai-deals', 'closing', 'Closing note', 4, 'editorial', NULL, NULL, 1000, false);
+
+-- What a candidate is scored on. Each target weighs the dimensions its own way, and a candidate's
+-- composite_score is the weighted mean of the values it has, over the dimensions weighted above zero
+-- (NewsletterScoring). A dimension added later leaves every composite as it was until it is scored.
+CREATE TABLE newsletter_score_dimension (
+    code VARCHAR PRIMARY KEY,
+    label VARCHAR NOT NULL,
+    description VARCHAR NOT NULL,
+    position INT NOT NULL
+);
+
+INSERT INTO newsletter_score_dimension (code, label, description, position) VALUES
+    ('relevance', 'Relevance', 'How well the item suits the newsletter''s readers', 1);
+
+CREATE TABLE newsletter_score_weight (
+    target VARCHAR NOT NULL REFERENCES newsletter_target(code),
+    dimension VARCHAR NOT NULL REFERENCES newsletter_score_dimension(code),
+    weight NUMERIC(6, 3) NOT NULL CHECK (weight >= 0),
+    CONSTRAINT newsletter_score_weight_pk PRIMARY KEY (target, dimension)
+);
+
+INSERT INTO newsletter_score_weight (target, dimension, weight) VALUES
+    ('ai-tools', 'relevance', 1),
+    ('ai-deals', 'relevance', 1);
+
+-- content_id repeats whichever key is set, so candidates, items and the feature view join on
+-- (kind, content_id) without a branch per kind. composite_score is null until a weighted dimension is scored.
+-- Removing a candidate deletes the row; the editions it was used in keep their own references.
+CREATE TABLE newsletter_candidate (
+    id BIGINT PRIMARY KEY GENERATED BY DEFAULT AS IDENTITY,
+    target VARCHAR NOT NULL,
+    tool_id BIGINT REFERENCES tool(id) ON DELETE CASCADE,
+    published_article_id BIGINT REFERENCES published_article(id) ON DELETE CASCADE,
+    deal_id BIGINT REFERENCES deal(id) ON DELETE CASCADE,
+    kind VARCHAR NOT NULL GENERATED ALWAYS AS (CASE
+                                                   WHEN tool_id IS NOT NULL THEN 'tool'
+                                                   WHEN published_article_id IS NOT NULL THEN 'article'
+                                                   ELSE 'deal'
+                                               END) STORED,
+    content_id BIGINT NOT NULL GENERATED ALWAYS AS (COALESCE(tool_id, published_article_id, deal_id)) STORED,
+    note VARCHAR(500),
+    composite_score NUMERIC(5, 2),
+    added_by BIGINT NOT NULL REFERENCES account(id),
+    added_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    CONSTRAINT newsletter_candidate_one_content CHECK (num_nonnulls(tool_id, published_article_id, deal_id) = 1),
+    CONSTRAINT newsletter_candidate_kind_fk FOREIGN KEY (target, kind) REFERENCES newsletter_target_kind (target, kind),
+    CONSTRAINT newsletter_candidate_content_uq UNIQUE (target, kind, content_id)
+);
+
+CREATE INDEX newsletter_candidate_score_idx ON newsletter_candidate (target, composite_score DESC NULLS LAST);
+
+CREATE TABLE newsletter_candidate_score (
+    candidate_id BIGINT NOT NULL REFERENCES newsletter_candidate(id) ON DELETE CASCADE,
+    dimension VARCHAR NOT NULL REFERENCES newsletter_score_dimension(code),
+    value SMALLINT NOT NULL CHECK (value BETWEEN 0 AND 100),
+    CONSTRAINT newsletter_candidate_score_pk PRIMARY KEY (candidate_id, dimension)
+);
+
+-- draft -> in_review -> approved -> sent, with in_review -> changes_requested -> in_review for as many rounds
+-- as it takes. A draft or changes_requested edition is the only kind that can be edited; withdrawing a
+-- submission and reopening an approved edition both go back to draft (NewsletterEditionTransitions).
+CREATE TABLE newsletter_edition_status (
+    name VARCHAR PRIMARY KEY
+);
+
+INSERT INTO newsletter_edition_status (name) VALUES
+    ('draft'), ('in_review'), ('changes_requested'), ('approved'), ('sent');
+
+-- review_note is the last round's request for changes. Marking an edition sent numbers it within its target
+-- and keeps the HTML it rendered to, so the archive shows what went out even after its content changes.
+CREATE TABLE newsletter_edition (
+    id BIGINT PRIMARY KEY GENERATED BY DEFAULT AS IDENTITY,
+    target VARCHAR NOT NULL REFERENCES newsletter_target(code),
+    status VARCHAR NOT NULL DEFAULT 'draft' REFERENCES newsletter_edition_status(name),
+    title VARCHAR(200) NOT NULL,
+    subject VARCHAR(150),
+    preheader VARCHAR(200),
+    planned_send_date DATE,
+    created_by BIGINT NOT NULL REFERENCES account(id),
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    submitted_by BIGINT REFERENCES account(id),
+    submitted_at TIMESTAMPTZ,
+    reviewed_by BIGINT REFERENCES account(id),
+    reviewed_at TIMESTAMPTZ,
+    review_note VARCHAR(2000),
+    sent_by BIGINT REFERENCES account(id),
+    sent_at TIMESTAMPTZ,
+    issue_number INT,
+    rendered_html TEXT,
+    CONSTRAINT newsletter_edition_sent_complete CHECK ((status = 'sent') = (sent_at IS NOT NULL)
+                                                       AND (sent_at IS NULL) = (issue_number IS NULL)
+                                                       AND (sent_at IS NULL) = (rendered_html IS NULL)),
+    CONSTRAINT newsletter_edition_issue_uq UNIQUE (target, issue_number),
+    CONSTRAINT newsletter_edition_target_uq UNIQUE (id, target)
+);
+
+CREATE INDEX newsletter_edition_target_status_idx ON newsletter_edition (target, status);
+
+-- An item's target is its edition's, which the key into newsletter_edition holds, and its section must be a
+-- content section of that target for the item's kind, which the key into newsletter_section holds.
+CREATE TABLE newsletter_edition_item (
+    id BIGINT PRIMARY KEY GENERATED BY DEFAULT AS IDENTITY,
+    edition_id BIGINT NOT NULL,
+    target VARCHAR NOT NULL,
+    section VARCHAR NOT NULL,
+    position INT NOT NULL,
+    tool_id BIGINT REFERENCES tool(id) ON DELETE CASCADE,
+    published_article_id BIGINT REFERENCES published_article(id) ON DELETE CASCADE,
+    deal_id BIGINT REFERENCES deal(id) ON DELETE CASCADE,
+    kind VARCHAR NOT NULL GENERATED ALWAYS AS (CASE
+                                                   WHEN tool_id IS NOT NULL THEN 'tool'
+                                                   WHEN published_article_id IS NOT NULL THEN 'article'
+                                                   ELSE 'deal'
+                                               END) STORED,
+    content_id BIGINT NOT NULL GENERATED ALWAYS AS (COALESCE(tool_id, published_article_id, deal_id)) STORED,
+    headline_override VARCHAR(200),
+    blurb_override VARCHAR(600),
+    score_at_pick NUMERIC(5, 2),
+    CONSTRAINT newsletter_edition_item_one_content CHECK (num_nonnulls(tool_id, published_article_id, deal_id) = 1),
+    CONSTRAINT newsletter_edition_item_edition_fk FOREIGN KEY (edition_id, target)
+        REFERENCES newsletter_edition (id, target) ON DELETE CASCADE,
+    CONSTRAINT newsletter_edition_item_section_fk FOREIGN KEY (target, section, kind)
+        REFERENCES newsletter_section (target, code, kind),
+    CONSTRAINT newsletter_edition_item_content_uq UNIQUE (edition_id, kind, content_id),
+    CONSTRAINT newsletter_edition_item_position_uq UNIQUE (edition_id, section, position)
+);
+
+CREATE INDEX newsletter_edition_item_content_idx ON newsletter_edition_item (kind, content_id);
+
+-- body is the copy as ArticleBlock JSON, without image blocks.
+CREATE TABLE newsletter_edition_copy (
+    edition_id BIGINT NOT NULL,
+    target VARCHAR NOT NULL,
+    section VARCHAR NOT NULL,
+    section_type VARCHAR NOT NULL DEFAULT 'editorial' CHECK (section_type = 'editorial'),
+    heading_override VARCHAR(200),
+    body JSONB NOT NULL,
+    CONSTRAINT newsletter_edition_copy_pk PRIMARY KEY (edition_id, section),
+    CONSTRAINT newsletter_edition_copy_edition_fk FOREIGN KEY (edition_id, target)
+        REFERENCES newsletter_edition (id, target) ON DELETE CASCADE,
+    CONSTRAINT newsletter_edition_copy_section_fk FOREIGN KEY (target, section, section_type)
+        REFERENCES newsletter_section (target, code, section_type)
+);
+
+-- Content is featured in a target once an edition of that target that lists it has been sent, and planned
+-- while such an edition is still open. One row per content item and target it has been used in.
+CREATE VIEW newsletter_content_feature AS
+SELECT
+    item.target,
+    item.kind,
+    item.content_id,
+    max(edition.sent_at) AS last_featured_at,
+    count(*) FILTER (WHERE edition.status = 'sent') AS featured_count,
+    count(*) FILTER (WHERE edition.status <> 'sent') AS planned_count
+FROM newsletter_edition_item item
+JOIN newsletter_edition edition ON edition.id = item.edition_id
+GROUP BY
+    item.target,
+    item.kind,
+    item.content_id;
+
+-- ---------------------------------------------------------------------------
 -- HTTP sessions, owned by Spring Session JDBC. The shape is the one the library ships in
 -- org/springframework/session/jdbc/schema-postgresql.sql and it reads and writes these tables
 -- by name, so they are created here rather than by the library (spring.session.jdbc.initialize-schema

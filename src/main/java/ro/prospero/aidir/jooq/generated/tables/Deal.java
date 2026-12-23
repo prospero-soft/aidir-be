@@ -42,6 +42,8 @@ import ro.prospero.aidir.jooq.generated.tables.Category.CategoryPath;
 import ro.prospero.aidir.jooq.generated.tables.DealPlacement.DealPlacementPath;
 import ro.prospero.aidir.jooq.generated.tables.DealPlacementKind.DealPlacementKindPath;
 import ro.prospero.aidir.jooq.generated.tables.DealStatus.DealStatusPath;
+import ro.prospero.aidir.jooq.generated.tables.NewsletterCandidate.NewsletterCandidatePath;
+import ro.prospero.aidir.jooq.generated.tables.NewsletterEditionItem.NewsletterEditionItemPath;
 import ro.prospero.aidir.jooq.generated.tables.records.DealRecord;
 
 
@@ -290,6 +292,32 @@ public class Deal extends TableImpl<DealRecord> {
             _dealPlacement = new DealPlacementPath(this, null, Keys.DEAL_PLACEMENT__DEAL_PLACEMENT_DEAL_ID_FKEY.getInverseKey());
 
         return _dealPlacement;
+    }
+
+    private transient NewsletterCandidatePath _newsletterCandidate;
+
+    /**
+     * Get the implicit to-many join path to the
+     * <code>public.newsletter_candidate</code> table
+     */
+    public NewsletterCandidatePath newsletterCandidate() {
+        if (_newsletterCandidate == null)
+            _newsletterCandidate = new NewsletterCandidatePath(this, null, Keys.NEWSLETTER_CANDIDATE__NEWSLETTER_CANDIDATE_DEAL_ID_FKEY.getInverseKey());
+
+        return _newsletterCandidate;
+    }
+
+    private transient NewsletterEditionItemPath _newsletterEditionItem;
+
+    /**
+     * Get the implicit to-many join path to the
+     * <code>public.newsletter_edition_item</code> table
+     */
+    public NewsletterEditionItemPath newsletterEditionItem() {
+        if (_newsletterEditionItem == null)
+            _newsletterEditionItem = new NewsletterEditionItemPath(this, null, Keys.NEWSLETTER_EDITION_ITEM__NEWSLETTER_EDITION_ITEM_DEAL_ID_FKEY.getInverseKey());
+
+        return _newsletterEditionItem;
     }
 
     /**

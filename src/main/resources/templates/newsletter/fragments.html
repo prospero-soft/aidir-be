@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<!--/* The email every newsletter template is laid out by. Mail clients ignore stylesheets and many ignore
+       anything but tables, so the layout is nested tables and every style is inline. */-->
+<html xmlns:th="http://www.thymeleaf.org" lang="en" th:fragment="email(accent, tagline)">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${subject}">Newsletter</title>
+</head>
+<body style="margin:0;padding:0;background:#f3f4f6;">
+<div th:if="${preheader != null}" th:text="${preheader}"
+     style="display:none;max-height:0;overflow:hidden;opacity:0;color:transparent;">Preheader</div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f3f4f6;">
+    <tr>
+        <td align="center" style="padding:24px 12px;">
+            <table role="presentation" width="600" cellpadding="0" cellspacing="0"
+                   style="width:100%;max-width:600px;background:#ffffff;border-radius:12px;font-family:Arial,Helvetica,sans-serif;">
+                <tr>
+                    <td th:style="|background:${accent};padding:28px 32px;border-radius:12px 12px 0 0;|">
+                        <div style="font-size:12px;letter-spacing:1.5px;text-transform:uppercase;color:#ffffff;opacity:0.85;"
+                             th:text="${masthead}">AI Tools</div>
+                        <div style="margin-top:8px;font-size:24px;line-height:1.3;font-weight:bold;color:#ffffff;"
+                             th:text="${subject}">Subject</div>
+                        <div style="margin-top:6px;font-size:14px;color:#ffffff;opacity:0.85;" th:text="${tagline}">Tagline</div>
+                    </td>
+                </tr>
+                <tr th:each="section : ${sections}">
+                    <td style="padding:24px 32px 8px;">
+                        <h2 th:style="|margin:0 0 14px;font-size:13px;letter-spacing:1.2px;text-transform:uppercase;color:${accent};|"
+                            th:text="${section.heading}">Section</h2>
+                        <div th:if="${section.copyHtml != null}" th:utext="${section.copyHtml}"></div>
+                        <th:block th:each="item : ${section.items}">
+                            <table th:replace="~{newsletter/fragments :: item(${item}, ${accent})}"></table>
+                        </th:block>
+                    </td>
+                </tr>
+                <tr>
+                    <td style="padding:24px 32px;border-top:1px solid #e5e7eb;font-size:12px;line-height:1.6;color:#6b7280;">
+                        You are receiving <span th:text="${targetLabel}">AI Tools</span> because you subscribed at
+                        <a th:href="${siteUrl}" th:text="${siteUrl}" style="color:#6b7280;">the site</a>.
+                    </td>
+                </tr>
+            </table>
+        </td>
+    </tr>
+</table>
+</body>
+</html>
+
+<!--/* One picked tool, article or deal. */-->
+<table th:fragment="item(item, accent)" role="presentation" width="100%" cellpadding="0" cellspacing="0"
+       style="margin:0 0 16px;border:1px solid #e5e7eb;border-radius:10px;">
+    <tr>
+        <td th:if="${item.imageUrl != null}" width="72" valign="top" style="padding:16px 0 16px 16px;">
+            <img th:src="${item.imageUrl}" width="56" height="56" alt=""
+                 style="display:block;width:56px;height:56px;border-radius:8px;">
+        </td>
+        <td valign="top" style="padding:16px;">
+            <a th:href="${item.link}" th:text="${item.title}"
+               style="font-size:17px;line-height:1.3;font-weight:bold;color:#111827;text-decoration:none;">Title</a>
+            <p th:if="${item.blurb != null}" th:text="${item.blurb}"
+               style="margin:6px 0 0;font-size:14px;line-height:1.5;color:#4b5563;">Blurb</p>
+            <p th:if="${!item.labels.isEmpty() or item.note != null}" style="margin:8px 0 0;font-size:12px;color:#6b7280;">
+                <span th:each="label : ${item.labels}" th:text="${label}"
+                      style="display:inline-block;margin:0 6px 4px 0;padding:2px 8px;border-radius:999px;background:#f3f4f6;color:#374151;">Label</span>
+                <span th:if="${item.note != null}" th:text="${item.note}">Until</span>
+            </p>
+            <a th:href="${item.link}" th:text="${item.cta}"
+               th:style="|display:inline-block;margin-top:10px;font-size:14px;font-weight:bold;color:${accent};text-decoration:none;|">More</a>
+        </td>
+    </tr>
+</table>

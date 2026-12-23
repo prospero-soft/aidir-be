@@ -31,6 +31,20 @@ import ro.prospero.aidir.jooq.generated.tables.ImageKind;
 import ro.prospero.aidir.jooq.generated.tables.Language;
 import ro.prospero.aidir.jooq.generated.tables.Location;
 import ro.prospero.aidir.jooq.generated.tables.NewsTopic;
+import ro.prospero.aidir.jooq.generated.tables.NewsletterCandidate;
+import ro.prospero.aidir.jooq.generated.tables.NewsletterCandidateScore;
+import ro.prospero.aidir.jooq.generated.tables.NewsletterContentFeature;
+import ro.prospero.aidir.jooq.generated.tables.NewsletterContentKind;
+import ro.prospero.aidir.jooq.generated.tables.NewsletterEdition;
+import ro.prospero.aidir.jooq.generated.tables.NewsletterEditionCopy;
+import ro.prospero.aidir.jooq.generated.tables.NewsletterEditionItem;
+import ro.prospero.aidir.jooq.generated.tables.NewsletterEditionStatus;
+import ro.prospero.aidir.jooq.generated.tables.NewsletterScoreDimension;
+import ro.prospero.aidir.jooq.generated.tables.NewsletterScoreWeight;
+import ro.prospero.aidir.jooq.generated.tables.NewsletterSection;
+import ro.prospero.aidir.jooq.generated.tables.NewsletterSectionType;
+import ro.prospero.aidir.jooq.generated.tables.NewsletterTarget;
+import ro.prospero.aidir.jooq.generated.tables.NewsletterTargetKind;
 import ro.prospero.aidir.jooq.generated.tables.Permission;
 import ro.prospero.aidir.jooq.generated.tables.Plan;
 import ro.prospero.aidir.jooq.generated.tables.PlanAddon;
@@ -218,6 +232,76 @@ public class Tables {
      * The table <code>public.news_topic</code>.
      */
     public static final NewsTopic NEWS_TOPIC = NewsTopic.NEWS_TOPIC;
+
+    /**
+     * The table <code>public.newsletter_candidate</code>.
+     */
+    public static final NewsletterCandidate NEWSLETTER_CANDIDATE = NewsletterCandidate.NEWSLETTER_CANDIDATE;
+
+    /**
+     * The table <code>public.newsletter_candidate_score</code>.
+     */
+    public static final NewsletterCandidateScore NEWSLETTER_CANDIDATE_SCORE = NewsletterCandidateScore.NEWSLETTER_CANDIDATE_SCORE;
+
+    /**
+     * The table <code>public.newsletter_content_feature</code>.
+     */
+    public static final NewsletterContentFeature NEWSLETTER_CONTENT_FEATURE = NewsletterContentFeature.NEWSLETTER_CONTENT_FEATURE;
+
+    /**
+     * The table <code>public.newsletter_content_kind</code>.
+     */
+    public static final NewsletterContentKind NEWSLETTER_CONTENT_KIND = NewsletterContentKind.NEWSLETTER_CONTENT_KIND;
+
+    /**
+     * The table <code>public.newsletter_edition</code>.
+     */
+    public static final NewsletterEdition NEWSLETTER_EDITION = NewsletterEdition.NEWSLETTER_EDITION;
+
+    /**
+     * The table <code>public.newsletter_edition_copy</code>.
+     */
+    public static final NewsletterEditionCopy NEWSLETTER_EDITION_COPY = NewsletterEditionCopy.NEWSLETTER_EDITION_COPY;
+
+    /**
+     * The table <code>public.newsletter_edition_item</code>.
+     */
+    public static final NewsletterEditionItem NEWSLETTER_EDITION_ITEM = NewsletterEditionItem.NEWSLETTER_EDITION_ITEM;
+
+    /**
+     * The table <code>public.newsletter_edition_status</code>.
+     */
+    public static final NewsletterEditionStatus NEWSLETTER_EDITION_STATUS = NewsletterEditionStatus.NEWSLETTER_EDITION_STATUS;
+
+    /**
+     * The table <code>public.newsletter_score_dimension</code>.
+     */
+    public static final NewsletterScoreDimension NEWSLETTER_SCORE_DIMENSION = NewsletterScoreDimension.NEWSLETTER_SCORE_DIMENSION;
+
+    /**
+     * The table <code>public.newsletter_score_weight</code>.
+     */
+    public static final NewsletterScoreWeight NEWSLETTER_SCORE_WEIGHT = NewsletterScoreWeight.NEWSLETTER_SCORE_WEIGHT;
+
+    /**
+     * The table <code>public.newsletter_section</code>.
+     */
+    public static final NewsletterSection NEWSLETTER_SECTION = NewsletterSection.NEWSLETTER_SECTION;
+
+    /**
+     * The table <code>public.newsletter_section_type</code>.
+     */
+    public static final NewsletterSectionType NEWSLETTER_SECTION_TYPE = NewsletterSectionType.NEWSLETTER_SECTION_TYPE;
+
+    /**
+     * The table <code>public.newsletter_target</code>.
+     */
+    public static final NewsletterTarget NEWSLETTER_TARGET = NewsletterTarget.NEWSLETTER_TARGET;
+
+    /**
+     * The table <code>public.newsletter_target_kind</code>.
+     */
+    public static final NewsletterTargetKind NEWSLETTER_TARGET_KIND = NewsletterTargetKind.NEWSLETTER_TARGET_KIND;
 
     /**
      * The table <code>public.permission</code>.

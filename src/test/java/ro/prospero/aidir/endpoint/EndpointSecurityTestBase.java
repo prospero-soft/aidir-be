@@ -35,6 +35,8 @@ import ro.prospero.aidir.service.DealService;
 import ro.prospero.aidir.service.DealSlotHoldService;
 import ro.prospero.aidir.service.DocumentIndexService;
 import ro.prospero.aidir.service.DocumentSearchService;
+import ro.prospero.aidir.service.NewsletterCurationService;
+import ro.prospero.aidir.service.NewsletterEditionService;
 import ro.prospero.aidir.service.PublicDealService;
 import ro.prospero.aidir.service.PublicNewsService;
 import ro.prospero.aidir.service.PublicToolPromotionService;
@@ -77,7 +79,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
                            AdminBriefEndpoint.class, VendorNoticeEndpoint.class, NewsEndpoint.class,
                            VendorDealSlotEndpoint.class, VendorToolPromoSlotEndpoint.class,
                            VendorToolPromotionEndpoint.class, AdminToolPromotionEndpoint.class,
-                           AdminPromoCalendarEndpoint.class},
+                           AdminPromoCalendarEndpoint.class, AdminNewsletterEndpoint.class,
+                           AdminNewsletterEditionEndpoint.class},
             properties = "aidir.uploads.root=target/test-uploads")
 @Import({SecurityConfig.class, StorageConfig.class, AccountUserDetailsService.class, DealRequestReader.class,
          ArticleMultipartReader.class, EndpointSecurityTestBase.InMemorySessions.class})
@@ -150,6 +153,10 @@ abstract class EndpointSecurityTestBase {
     VendorNoticeService vendorNoticeService;
     @MockitoBean
     PublicNewsService newsService;
+    @MockitoBean
+    NewsletterCurationService newsletterCurationService;
+    @MockitoBean
+    NewsletterEditionService newsletterEditionService;
 
     @TestConfiguration(proxyBeanMethods = false)
     @EnableSpringHttpSession

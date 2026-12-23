@@ -3,10 +3,8 @@ package ro.prospero.aidir.service;
 import org.jooq.Condition;
 import org.jooq.DSLContext;
 import org.jooq.Field;
-import org.jooq.JSONB;
 import org.jooq.OrderField;
 import org.jooq.Record;
-import org.jooq.Table;
 import org.jooq.impl.DSL;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -34,7 +32,6 @@ import java.util.stream.IntStream;
 import static ro.prospero.aidir.jooq.generated.Tables.CATEGORY;
 import static ro.prospero.aidir.jooq.generated.Tables.PRICING;
 import static ro.prospero.aidir.jooq.generated.Tables.TOOL;
-import static ro.prospero.aidir.jooq.generated.Tables.TOOL_ATTRIBUTE_OPTION;
 
 /**
  * The directory browse query: filtering, counting, faceting and paging, in SQL.
@@ -59,9 +56,6 @@ public class ToolBrowseService {
      */
     private static final int CANDIDATE_LIMIT = 500;
 
-    private static final String FACET_ALIAS = "expanded_value";
-    private static final Field<String> FACET_VALUE = DSL.field(DSL.name(FACET_ALIAS, "value"), String.class);
-    private static final String INTEGRATION_ATTRIBUTE = "integration";
 
     private final DSLContext dslContext;
     private final DocumentSearchService documentSearchService;
@@ -94,7 +88,7 @@ public class ToolBrowseService {
         for (ToolFilter filter : ToolFilter.values()) {
             conditions.put(filter, filter == ToolFilter.PRICING
                                    ? pricingCondition(query.selected(filter), query.freeTrial())
-                                   : ToolConditions.containsAny(column(filter), query.selected(filter)));
+                                   : ToolConditions.containsAny(ToolFacets.column(filter), query.selected(filter)));
         }
         Condition all = conditions.values().stream().reduce(base, Condition::and);
 
@@ -169,7 +163,8 @@ public class ToolBrowseService {
             Condition others = allExcept(filter, base, conditions);
             facets.put(filter.param(), filter == ToolFilter.PRICING && query.freeTrial()
                                        ? trialCountsByPaymentType(others)
-                                       : facetCounts(column(filter), scoped(filter, others)));
+                                       : ToolFacets.counts(dslContext, ToolFacets.column(filter),
+                                                           ToolFacets.scoped(filter, others)));
         }
 
         // What turning the toggle on would leave, so it respects the pricing models already chosen.
@@ -200,36 +195,6 @@ public class ToolBrowseService {
                         .toList();
     }
 
-    /**
-     * A vendor's own integrations are shown on the listing, but only the shared list is offered as a filter,
-     * and the trial flag stored among the pricing models has a toggle rather than a row.
-     */
-    private Condition scoped(ToolFilter filter, Condition condition) {
-        return switch (filter) {
-            case INTEGRATION -> condition.and(FACET_VALUE.in(
-                    DSL.select(TOOL_ATTRIBUTE_OPTION.VALUE)
-                       .from(TOOL_ATTRIBUTE_OPTION)
-                       .where(TOOL_ATTRIBUTE_OPTION.ATTRIBUTE.eq(INTEGRATION_ATTRIBUTE))));
-            case PRICING -> condition.and(FACET_VALUE.ne(ToolPricing.FREE_TRIAL));
-            default -> condition;
-        };
-    }
-
-    private static Field<JSONB> column(ToolFilter filter) {
-        return switch (filter) {
-            case CATEGORY -> TOOL.CATEGORIES;
-            case PRICING -> TOOL.PRICING_MODELS;
-            case PRICE_RANGE -> TOOL.PRICE_RANGES;
-            case PLATFORM -> TOOL.PLATFORMS;
-            case TARGET_USER -> TOOL.TARGET_USERS;
-            case LANGUAGE -> TOOL.LANGUAGES;
-            case AI_TECHNOLOGY -> TOOL.AI_TECHNOLOGIES;
-            case DEPLOYMENT -> TOOL.DEPLOYMENTS;
-            case INTEGRATION -> TOOL.INTEGRATIONS;
-            case INDUSTRY -> TOOL.INDUSTRIES;
-        };
-    }
-
     private void requireKnownPricing(List<String> pricing) {
         if (pricing.isEmpty()) {
             return;
@@ -248,7 +213,7 @@ public class ToolBrowseService {
      * worse answer than showing it with a zero.
      */
     public List<CategoryCount> categoryCounts() {
-        Map<String, Long> counts = facetCounts(TOOL.CATEGORIES, TOOL.PUBLISHED.isTrue())
+        Map<String, Long> counts = ToolFacets.counts(dslContext, TOOL.CATEGORIES, TOOL.PUBLISHED.isTrue())
                 .stream()
                 .collect(Collectors.toMap(FacetCount::value, FacetCount::count));
 
@@ -292,21 +257,6 @@ public class ToolBrowseService {
                          Integer.class,
                          DSL.val(rankedIds.toArray(Long[]::new)),
                          TOOL.ID);
-    }
-
-    private List<FacetCount> facetCounts(Field<JSONB> column, Condition condition) {
-        // The column is a JSONB array, so it has to be expanded into rows before it can be grouped.
-        // COALESCE keeps tools with an empty column from dropping the row entirely.
-        Table<Record> expanded = DSL.table("jsonb_array_elements_text(coalesce({0}, '[]'::jsonb))", column)
-                                    .as(FACET_ALIAS, "value");
-
-        return dslContext.select(FACET_VALUE, DSL.count())
-                         .from(TOOL)
-                         .crossJoin(expanded)
-                         .where(condition)
-                         .groupBy(FACET_VALUE)
-                         .orderBy(FACET_VALUE.asc())
-                         .fetch(r -> new FacetCount(r.value1(), r.value2()));
     }
 
 }

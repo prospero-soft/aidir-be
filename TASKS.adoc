@@ -66,16 +66,47 @@ a publicly reachable deployment.
 === [FE] tool details: start learning link to learning directory(?)
 
 === newsletter support
-==== [FE] newsletter editing dashboard
-===== tool newsletter editing
-select candidate tools, select candidate articles, compose layout from template, add optional body text, submit to newsletter review queue
+Editors compose newsletters from content already on the site. Each target (`newsletter_target`: AI Tools,
+AI Deals & Promotions) has a library of scored candidates and a template of content and editorial sections;
+an edition is composed from the library into the template, reviewed by a second editor and marked sent by
+hand (`AdminNewsletterEndpoint`, `AdminNewsletterEditionEndpoint`; on the front end, under the admin sidebar's
+Newsletter heading, `/admin/newsletter/discovery`, `/library`, `/editions` with its composer, and `/review`).
+Still open:
 
-===== deal newsletter editing
-select candidate deals, rank them, compose layout from template, submit to newsletter review queue
+==== subscribers and sending
+Nothing holds subscribers, which targets each one receives, or their unsubscribes, and nothing sends an
+edition: "mark sent" only records that it went, with the HTML it rendered to. Needs a subscriber model, a
+sending provider and its bounces and unsubscribe links, which the template's footer does not carry yet.
+The sign-up components on the front end (`NewsletterCard`, `DealsCtaSection`, `JoinCommunityBanner`, the
+promo bar's Subscribe) still do nothing.
 
-==== [FE] newsletter review queue
+==== scheduling editions
+`planned_send_date` is informational. Sending an approved edition on its date needs a scheduler, which the
+application does not have.
 
-==== [BE] newsletter data model
+==== scoring weights
+Each target weighs its scoring dimensions in `newsletter_score_weight`, seeded with relevance alone. There is
+no screen for adding a dimension or changing a weight; a weight change must recompute the target's stored
+`composite_score`s in the same transaction.
+
+==== featuring one of a deal's offers
+A deal runs through its placements, each with an offer and dates of its own, and several can run at once: a
+homepage placement at 67% off beside a spotlight offering a free trial. Content Discovery shows the deal as one
+item. `DealNewsletterSource` merges its placements into the offers, savings and labels of all of them, a run
+from the earliest start to the latest end, and the first placement's link. `newsletter_candidate` and
+`newsletter_edition_item` only hold a `deal_id`, so an editor cannot pick one running offer to feature: the
+library holds the whole deal and the email lists every offer.
+
+Needs the library and editions to reference a placement, `(deal_id, placement)`, as `promo_booking` does.
+`deal_placement` has no id of its own, and `kind`/`content_id` key one id per item. So either give placements a
+surrogate key, or make the offer a content kind of its own with a source that lists one row per running
+placement. Decide whether a deal with a single placement stays one entry, and whether "featured" is counted
+per offer or per deal.
+
+==== the remaining targets
+Three more newsletters come with later modules. Each is seed rows (target, accepted kinds, sections,
+weights) and optionally `templates/newsletter/<code>.html`; a new kind of content (courses, say) is a
+`NewsletterContentSource` and a column on `newsletter_candidate` and `newsletter_edition_item`.
 
 === deal scheduling: what the promo slots leave open
 The limited deal placements are booked through `promo_slot` and `promo_booking`: the deal form holds the
